@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>YJ's World - Maintenance</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+* { box-sizing: border-box; }
+body { margin:0; background:#d7d7d7; color:#222; font:13px Arial,Helvetica,sans-serif; }
+a { color:#0000cc; }
+.page { width:906px; max-width:96%; margin:12px auto; background:white; border:3px ridge #999; }
+.topbar { background:linear-gradient(#4c6fae,#1d396c); color:white; padding:8px 12px; border-bottom:3px ridge #aaa; }
+.topbar h1 { margin:0; font: bold 30px Georgia,'Times New Roman',serif; text-shadow:2px 2px #111; }
+.tagline { font-size:12px; margin-top:2px; }
+.nav { background:#eee; border-bottom:2px solid #888; padding:5px; text-align:center; }
+button,.nav span { display:inline-block; padding:5px 12px; background:#d4d0c8; border:2px outset #fff; font:bold 13px Arial,sans-serif; }
+.nav span { color:#777; margin:2px; }
+button { cursor:pointer; color:#000; } button:active { border-style:inset; }
+.marquee { background:#000; color:#00ff00; padding:5px; font-family:'Courier New',monospace; text-align:center; }
+.content { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:10px; padding:10px; }
+.box { border:2px solid #777; margin-bottom:10px; background:#fafafa; }
+.box-title { background:#c5d5ef; border-bottom:2px solid #777; padding:5px 7px; font-weight:bold; color:#10264d; }
+.box-body { padding:12px; }
+.welcome { background:#ffffcc; border-color:#999900; }
+.hero { text-align:center; padding:26px 12px; }
+.hero h2 { font: bold 26px Georgia,serif; margin:12px 0; color:#10264d; }
+.hero p { line-height:1.6; }
+.stripe { height:12px; background:repeating-linear-gradient(135deg,#e6b92d 0 12px,#333 12px 24px); border:1px solid #777; }
+.small { font-size:11px; color:#666; }
+.status-row { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px dotted #aaa; }
+.status-row:last-child { border:0; }
+.state { font-size:11px; font-weight:bold; color:#805500; }
+.footer { border-top:3px ridge #999; background:#eee; padding:12px; text-align:center; font-size:11px; color:#444; }
+@media(max-width:700px) { .content { grid-template-columns:1fr; } .hero h2 { font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar"><h1>YJ's World</h1><div class="tagline">Built and owned by yours truly, your mom.</div></header>
+<nav class="nav" aria-label="Temporarily unavailable navigation"><span>Home</span><span>Forums</span><span>Members</span><span>Join</span><span>Member Login</span><span>Owner Login</span></nav>
+<div class="marquee">*** MAINTENANCE MODE ACTIVE *** PLEASE STAND BY ***</div>
+<div class="content">
+<main>
+<section class="box welcome"><div class="box-title">Important Notice</div><div class="box-body"><strong>YJ's World is temporarily unavailable.</strong><p>We're working on the site. Unfortunately, the computer guys have discovered that changing one line of code can create approximately seventeen new problems.</p>Thank you for your patience.</div></section>
+<section class="box"><div class="box-title">503 - Service Temporarily Unavailable</div><div class="stripe"></div><div class="hero">
+<svg width="100" height="88" viewBox="0 0 100 88" role="img" aria-label="Retro computer under maintenance" shape-rendering="crispEdges"><path d="M10 5H90V65H10Z" fill="#d4d0c8" stroke="#555" stroke-width="3"/><path d="M16 11H84V55H16Z" fill="#111" stroke="#888" stroke-width="3"/><path d="M23 23H32V27H23ZM32 27H36V31H32ZM23 35H32V39H23ZM40 35H57V39H40Z" fill="#00ff00"/><rect x="77" y="59" width="5" height="3" fill="#589958"/><path d="M42 66H58V77H74V83H26V77H42Z" fill="#d4d0c8" stroke="#555" stroke-width="2"/></svg>
+<h2>Well, this is inconvenient.</h2><p>The forums are taking a short break while we perform maintenance.<br>Believe it or not, this is supposed to make the website better.</p><button type="button" onclick="location.href='./?retry='+Date.now()">Try Again</button><p class="small">Estimated return: When the computer guys are done.</p></div><div class="stripe"></div></section>
+<section class="box"><div class="box-title">Frequently Asked Questions</div><div class="box-body"><strong>Is my account gone?</strong><p>This maintenance page does not delete or modify any accounts or posts.</p><strong>Can I fix this by refreshing 47 times?</strong><p>No, but we appreciate the enthusiasm.</p><strong>When will the site return?</strong><p>There is no confirmed return time yet. Please check back later.</p></div></section>
+</main>
+<aside><section class="box"><div class="box-title">Site Status</div><div class="box-body"><div class="status-row"><strong>Maintenance</strong><span class="state">ACTIVE</span></div><div class="status-row"><span>Forums</span><span class="state">UNAVAILABLE</span></div><div class="status-row"><span>Member access</span><span class="state">PAUSED</span></div><p class="small">Maintenance notice only; not a live server health check.</p></div></section>
+<section class="box"><div class="box-title">Site Info</div><div class="box-body"><strong>YJ's World</strong><p>Est. September 24, 2026</p><p>Current version: Alpha</p>Frontend hosted by GitHub Pages.<p>Backend hosted by Render.</p></div></section>
+<section class="box"><div class="box-title">Need Help?</div><div class="box-body">For questions about maintenance, contact the site owner.<p><a href="mailto:yeetjeepo@outlook.com">YJ's World Email</a></p></div></section></aside>
+</div>
+<footer class="footer"><strong>YJ's World?</strong><br>© YJ's World 2026<br><br>Currently experiencing scheduled or unscheduled competence.</footer>
+</div>
+</body>
+</html>
