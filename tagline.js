@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    const tagline = document.querySelector(".tagline");
+    const tagline = document.querySelector("[data-tagline]");
     if (!tagline) return;
 
     try {
