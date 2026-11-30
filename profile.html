@@ -1031,6 +1031,95 @@
         }
     }
 
+    function canChangeAvatar(member) {
+        if (!currentAuth || !member || member.banned ||
+            (member.kickedUntil && new Date(member.kickedUntil).getTime() > Date.now())) return false;
+        return (currentAuth.member && String(currentAuth.member._id) === String(member._id)) ||
+            canModerateTarget(member);
+    }
+
+    function buildAvatarControls(member) {
+        if (!canChangeAvatar(member)) return "";
+        return `
+            <div class="profile-moderation">
+                <details>
+                    <summary style="cursor:pointer;font-weight:bold;">Change Profile Picture</summary>
+                    <p class="small">Up to 10 MB. Static images are compressed automatically. GIFs must be at most 2 MB and 512 × 512.</p>
+                    <input type="file" id="newAvatar" accept="image/png,image/jpeg,image/webp,image/gif" style="max-width:100%;" aria-label="New profile picture">
+                    <button type="button" id="saveAvatar" class="profile-moderation-button" onclick="changeAvatar()">Save Profile Picture</button>
+                </details>
+            </div>
+        `;
+    }
+
+    function readAvatarFile(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Unable to read image."));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function compressAvatar(file) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = new Image();
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = () => reject(new Error("Unable to decode image."));
+                img.src = url;
+            });
+            if (file.type === "image/gif") {
+                if (file.size > 2 * 1024 * 1024 || img.naturalWidth > 512 || img.naturalHeight > 512) {
+                    throw new Error("GIFs must be at most 2 MB and 512 × 512 pixels to preserve animation.");
+                }
+                return await readAvatarFile(file);
+            }
+            const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            for (const quality of [0.85, 0.7, 0.5]) {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+                if (blob && blob.size <= 1024 * 1024) return await readAvatarFile(blob);
+            }
+            throw new Error("Unable to compress image below 1 MB.");
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    async function changeAvatar() {
+        if (!canChangeAvatar(profileMember)) return;
+        const file = document.getElementById("newAvatar")?.files[0];
+        if (!file) return alert("Please select an image.");
+        if (file.size > 10 * 1024 * 1024) return alert("Maximum upload size is 10 MB.");
+        if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) return alert("Unsupported image format.");
+        const button = document.getElementById("saveAvatar");
+        const id = profileMember._id;
+        const token = currentAuth.type === "owner" ? ownerToken : memberToken;
+        if (!token || button.disabled) return;
+        button.disabled = true;
+        button.textContent = "Saving...";
+        try {
+            const image = await compressAvatar(file);
+            await api(`/api/members/${encodeURIComponent(id)}/avatar`, {
+                method: "PATCH",
+                headers: { Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ image })
+            });
+            await loadProfile();
+            alert("Profile picture updated!");
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save Profile Picture";
+        }
+    }
+
     function buildModerationControls(member) {
 
         /*
@@ -1884,6 +1973,7 @@
                     </table>
 
 
+                    ${buildAvatarControls(member)}
                     ${moderationControls}
 
                 </div>
