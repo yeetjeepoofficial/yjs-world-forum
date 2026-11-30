@@ -109,7 +109,7 @@ function renderThreads() {
     for (const thread of filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)) {
         const row = document.createElement("tr");
         const info = row.insertCell();
-        for (const [active,label,cls] of [[thread.pinned,"PINNED","pinned"],[thread.locked,"LOCKED","locked"]]) {
+        for (const [active,label,cls] of [[thread.pinned,"STICKY","pinned"],[thread.locked,"LOCKED","locked"]]) {
             if (!active) continue;
             const tag = document.createElement("span"); tag.className = `tag ${cls}`; tag.textContent = label; info.append(tag);
         }
