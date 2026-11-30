@@ -162,7 +162,8 @@
 
         .admin-badge,
         .co-owner-badge,
-        .member-badge {
+        .member-badge,
+        .custom-role-badge {
             display: inline-block;
             padding: 2px 6px;
             font-family: Arial, Helvetica, sans-serif;
@@ -187,6 +188,23 @@
             background: #dddddd;
             border: 1px solid #999999;
             color: #333333;
+        }
+
+        .custom-role-badge {
+            margin-left: 4px;
+            border: 1px solid;
+            overflow-wrap: anywhere;
+        }
+
+        .custom-role-controls {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px solid #999999;
+        }
+
+        .custom-role-controls input {
+            margin: 4px 4px 4px 0;
+            vertical-align: middle;
         }
 
         .info-table {
@@ -941,6 +959,78 @@
      * "buildModerationControls is not defined"
      */
 
+    function renderCustomRoleBadges(member) {
+        return (Array.isArray(member.customRoles) ? member.customRoles : [])
+            .filter(role => role && typeof role.color === "string" &&
+                /^#[0-9a-f]{6}$/i.test(role.color))
+            .map(role => `
+                <span class="custom-role-badge"
+                    style="color:${role.color};border-color:${role.color};background:${role.color}15;">
+                    ${escapeHTML(role.name)}
+                </span>
+            `).join("");
+    }
+
+    function canManageCustomRoles(member) {
+        return canModerateTarget(member) &&
+            (currentAuth.role === "owner" || currentAuth.role === "co-owner");
+    }
+
+    function buildCustomRoleControls(member) {
+        if (!canManageCustomRoles(member)) return "";
+
+        return `
+            <div class="custom-role-controls">
+                <strong>Custom Roles</strong>
+                ${(Array.isArray(member.customRoles) ? member.customRoles : [])
+                    .filter(role => role && typeof role.id === "string" && /^[a-f0-9]{24}$/i.test(role.id))
+                    .map(role => `
+                        <div>
+                            ${escapeHTML(role.name)}
+                            <button type="button" class="profile-moderation-button danger"
+                                onclick="changeCustomRole('${role.id}')">Remove</button>
+                        </div>
+                    `).join("")}
+                <details>
+                    <summary>Add Custom Role</summary>
+                    <input type="color" id="customRoleColor" value="#3366cc" aria-label="Role color">
+                    <input type="text" id="customRoleName" maxlength="32" placeholder="Role name" aria-label="Role name">
+                    <button type="button" class="profile-moderation-button"
+                        onclick="changeCustomRole()">Add</button>
+                </details>
+            </div>
+        `;
+    }
+
+    async function changeCustomRole(roleId) {
+        if (!canManageCustomRoles(profileMember)) return;
+        const token = currentAuth.type === "owner" ? ownerToken : memberToken;
+        if (!token) return;
+        let endpoint = `/api/members/${encodeURIComponent(profileMember._id)}/custom-roles`;
+        const options = {
+            method: roleId ? "DELETE" : "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        };
+        if (roleId) {
+            if (!confirm("Remove this custom role?")) return;
+            endpoint += `/${encodeURIComponent(roleId)}`;
+        } else {
+            const name = document.getElementById("customRoleName").value.trim();
+            const color = document.getElementById("customRoleColor").value;
+            if (!name || name.length > 32) {
+                alert("Enter a role name of 1–32 characters.");
+                return;
+            }
+            options.body = JSON.stringify({ name, color });
+        }
+        try {
+            await api(endpoint, options);
+            await loadProfile();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
     function buildModerationControls(member) {
 
         /*
@@ -1099,6 +1189,8 @@
                     ${buttons}
 
                 </div>
+
+                ${buildCustomRoleControls(member)}
 
             </div>
         `;
@@ -1731,6 +1823,7 @@
                     </h2>
 
                     ${roleBadge}
+                    ${renderCustomRoleBadges(member)}
 
 
                     <table class="info-table">
