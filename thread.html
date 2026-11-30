@@ -55,7 +55,7 @@ td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font
 <div class="section"><div class="section-title">Post a Reply</div><div class="section-body"><p id="authStatus" class="small"></p><form id="replyForm" hidden><label for="reply">Your post</label><textarea id="reply" rows="6" maxlength="10000" required></textarea><button id="send">Submit Post</button></form><div id="replyStatus" role="status"></div></div></div></div></div>
 <div class="footer"><strong>YJ's World?</strong><p>Community forums &copy; 2026</p></div></div>
 <script>
-const API_BASE = "https://retry-yjs-world-2.onrender.com";
+const API_BASE = "https://api.yjs-world.com";
 const $ = id => document.getElementById(id);
 const id = new URLSearchParams(location.search).get("id");
 const base = "/api/threads/" + encodeURIComponent(id || "");
