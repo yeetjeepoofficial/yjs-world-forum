@@ -6,36 +6,102 @@
 <meta name="robots" content="noindex">
 <title>YJ's World - Maintenance</title>
 <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+<script src="/taglines.js" defer></script>
 <style>
-* { box-sizing: border-box; }
-body { margin:0; background:#d7d7d7; color:#222; font:13px Arial,Helvetica,sans-serif; }
-a { color:#0000cc; }
-.page { width:906px; max-width:96%; margin:12px auto; background:white; border:3px ridge #999; }
-.topbar { background:linear-gradient(#4c6fae,#1d396c); color:white; padding:8px 12px; border-bottom:3px ridge #aaa; }
-.topbar h1 { margin:0; font: bold 30px Georgia,'Times New Roman',serif; text-shadow:2px 2px #111; }
-.tagline { font-size:12px; margin-top:2px; }
-.nav { background:#eee; border-bottom:2px solid #888; padding:5px; text-align:center; }
-button,.nav span { display:inline-block; padding:5px 12px; background:#d4d0c8; border:2px outset #fff; font:bold 13px Arial,sans-serif; }
-.nav span { color:#777; margin:2px; }
-button { cursor:pointer; color:#000; } button:active { border-style:inset; }
-.marquee { background:#000; color:#00ff00; padding:5px; font-family:'Courier New',monospace; text-align:center; }
-.content { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:10px; padding:10px; }
-.box { border:2px solid #777; margin-bottom:10px; background:#fafafa; }
-.box-title { background:#c5d5ef; border-bottom:2px solid #777; padding:5px 7px; font-weight:bold; color:#10264d; }
-.box-body { padding:12px; }
-.welcome { background:#ffffcc; border-color:#999900; }
-.hero { text-align:center; padding:26px 12px; }
-.hero h2 { font: bold 26px Georgia,serif; margin:12px 0; color:#10264d; }
-.hero p { line-height:1.6; }
-.stripe { height:12px; background:repeating-linear-gradient(135deg,#e6b92d 0 12px,#333 12px 24px); border:1px solid #777; }
-.small { font-size:11px; color:#666; }
-.status-row { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px dotted #aaa; }
-.status-row:last-child { border:0; }
-.state { font-size:11px; font-weight:bold; color:#805500; }
-.footer { border-top:3px ridge #999; background:#eee; padding:12px; text-align:center; font-size:11px; color:#444; }
-@media(max-width:700px) { .content { grid-template-columns:1fr; } .hero h2 { font-size:22px; } }
-</style>
-</head>
+    * {
+        box-sizing: border-box;
+    }
+
+    .page {
+        width: 906px;
+        max-width: 96%;
+    }
+
+    button,
+    .nav span {
+        display: inline-block;
+        font: bold 13px Arial, sans-serif;
+    }
+
+    .nav span {
+        padding: 5px 12px;
+        background: #d4d0c8;
+        border: 2px outset #fff;
+        color: #777;
+        margin: 2px;
+    }
+
+    button {
+        color: #000;
+    }
+
+    .marquee {
+        padding: 5px;
+        text-align: center;
+    }
+
+    .content {
+        grid-template-columns: minmax(0, 1fr) 230px;
+    }
+
+    .box-body {
+        padding: 12px;
+    }
+
+    .hero {
+        text-align: center;
+        padding: 26px 12px;
+    }
+
+    .hero h2 {
+        font: bold 26px Georgia, serif;
+        margin: 12px 0;
+        color: #10264d;
+    }
+
+    .hero p {
+        line-height: 1.6;
+    }
+
+    .stripe {
+        height: 12px;
+        background: repeating-linear-gradient(
+            135deg,
+            #e6b92d 0 12px,
+            #333 12px 24px
+        );
+        border: 1px solid #777;
+    }
+
+    .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 0;
+        border-bottom: 1px dotted #aaa;
+    }
+
+    .status-row:last-child {
+        border: 0;
+    }
+
+    .state {
+        font-size: 11px;
+        font-weight: bold;
+        color: #805500;
+    }
+
+    @media (max-width: 700px) {
+        .content {
+            grid-template-columns: 1fr;
+        }
+
+        .hero h2 {
+            font-size: 22px;
+        }
+    }
+</style></head>
 <body>
 <div class="page">
 <header class="topbar"><h1>YJ's World</h1><div class="tagline">PWNED XD</div></header>
