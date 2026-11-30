@@ -51,7 +51,7 @@ td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font
 <div class="marquee"><span id="marquee"></span></div>
 <div class="content"><p><a href="forums.html">&laquo; All Forums</a></p>
 <div id="status" class="status" role="status">Loading...</div>
-<div id="discussion" hidden><div class="section"><div class="section-title">Forum Discussion <span id="flags"></span></div><div class="section-body"><div id="opening"></div><div id="replies"></div><div class="toolbar"><button id="prev">Previous</button><span id="pages" class="small"></span><button id="next">Next</button><button id="refresh">Refresh</button></div></div></div>
+<div id="discussion" hidden><div class="section"><div class="section-title">Forum Discussion <span id="flags"></span></div><div class="section-body"><div id="opening"></div><div id="replies"></div><div class="toolbar"><button id="prev">Previous</button><span id="pages" class="small"></span><button id="next">Next</button><button id="refresh">Refresh</button><button id="sticky" hidden>Sticky Thread</button><span id="stickyStatus" role="status" class="small"></span></div></div></div>
 <div class="section"><div class="section-title">Post a Reply</div><div class="section-body"><p id="authStatus" class="small"></p><form id="replyForm" hidden><label for="reply">Your post</label><textarea id="reply" rows="6" maxlength="10000" required></textarea><button id="send">Submit Post</button></form><div id="replyStatus" role="status"></div></div></div></div></div>
 <div class="footer"><strong>YJ's World?</strong><p>Community forums &copy; 2026</p></div></div>
 <script>
@@ -70,12 +70,20 @@ async function loadAuth() {
     for (const key of ["yjs_world_owner_token", "yjs_world_member_token"]) {
         try { const token = localStorage.getItem(key); if (!token) continue;
             const data = await api("/api/me", {headers:{Authorization:`Bearer ${token}`}});
-            auth = {token, username:data.username}; break;
+            auth = {token, username:data.username, role:data.role}; break;
         } catch (error) { console.warn(error); }
     }
     updateComposer();
 }
+let stickyBusy = false;
+function updateSticky() {
+    const button = $("sticky");
+    button.hidden = !thread || !["owner", "co-owner", "admin"].includes(auth?.role);
+    button.disabled = stickyBusy;
+    button.textContent = thread?.pinned ? "Unsticky Thread" : "Sticky Thread";
+}
 function updateComposer() {
+    updateSticky();
     $("replyForm").hidden = !auth || !thread || thread.locked;
     $("authStatus").textContent = thread?.locked ? "This forum is locked." : auth ? `Logged in as ${auth.username}` : "Log in to submit posts.";
 }
@@ -100,7 +108,7 @@ async function load() {
         if($("marquee").textContent !== (t.marquee || "")) $("marquee").textContent=t.marquee || "";
         $("marquee").parentElement.hidden=!t.marquee;
         document.title=t.title+" - YJ's World";
-        $("flags").textContent=[t.pinned?"[Pinned]":"",t.locked?"[Locked]":""].filter(Boolean).join(" ");
+        $("flags").textContent=[t.pinned?"[STICKY]":"",t.locked?"[Locked]":""].filter(Boolean).join(" ");
         $("opening").replaceChildren(post(t,true)); $("replies").replaceChildren(...r.replies.map(x=>post(x)));
         $("pages").textContent=`Page ${page} of ${max} | ${total} replies`;
         $("prev").disabled=page<=1; $("next").disabled=page>=max;
@@ -112,6 +120,17 @@ async function load() {
 $("prev").onclick=()=>{if(page>1){page--;load();}};
 $("next").onclick=()=>{if(page<Math.ceil(total/50)){page++;load();}};
 $("refresh").onclick=load;
+$("sticky").onclick=async()=>{
+    if(stickyBusy || !thread || !["owner", "co-owner", "admin"].includes(auth?.role)) return;
+    stickyBusy=true; updateSticky(); $("stickyStatus").textContent="Saving...";
+    try {
+        const result=await api(base+"/sticky",{method:"PATCH",headers:{Authorization:`Bearer ${auth.token}`},body:JSON.stringify({pinned:!thread.pinned})});
+        thread.pinned=result.pinned;
+        $("stickyStatus").textContent=result.pinned?"Thread stickied.":"Thread unstickied.";
+        await load();
+    } catch(error) { $("stickyStatus").textContent=error.message; }
+    finally {stickyBusy=false;updateSticky();}
+};
 $("replyForm").onsubmit=async e=>{e.preventDefault(); if(!auth || !thread || thread.locked)return;
     const text=$("reply").value.trim(); if(!text)return; $("send").disabled=true; $("replyStatus").textContent="Submitting...";
     try {await api(base+"/replies",{method:"POST",headers:{Authorization:`Bearer ${auth.token}`},body:JSON.stringify({text})}); $("reply").value=""; $("replyStatus").textContent="Post submitted."; const r=await api(base+"/replies?page=1"); page=Math.max(1,Math.ceil(r.total/50)); await load();}
