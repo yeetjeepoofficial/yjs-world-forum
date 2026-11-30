@@ -1,30 +1,21 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    const subtitle = document.getElementById("subtitle");
-
-    if (!subtitle) return;
+    const tagline = document.querySelector(".tagline");
+    if (!tagline) return;
 
     try {
-        const response = await fetch("/subtitles.txt");
+        const response = await fetch("/taglines.txt");
+        if (!response.ok) return;
 
-        if (!response.ok) {
-            throw new Error("Failed to load subtitles");
-        }
-
-        const text = await response.text();
-
-        const subtitles = text
+        const taglines = (await response.text())
             .split(/\r?\n/)
             .map(line => line.trim())
-            .filter(line => line.length > 0);
+            .filter(Boolean);
 
-        if (subtitles.length > 0) {
-            const random = Math.floor(
-                Math.random() * subtitles.length
-            );
-
-            subtitle.textContent = subtitles[random];
+        if (taglines.length) {
+            tagline.textContent =
+                taglines[Math.floor(Math.random() * taglines.length)];
         }
     } catch (error) {
-        console.error("Subtitle error:", error);
+        console.error("Tagline error:", error);
     }
 });
