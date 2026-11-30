@@ -4,41 +4,173 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YJ's World - Forums</title>
+<link rel="stylesheet" href="/styles.css">
+
 <style>
-* { box-sizing: border-box; }
-body { margin:0; background:#eee; color:#111; font-family:"Times New Roman",serif; }
-.page { width:900px; max-width:calc(100% - 20px); margin:auto; background:white; border:1px solid #777; min-height:100vh; }
-.header { background:linear-gradient(#4169a1,#203d6e); color:white; padding:10px 14px; border:1px solid #777; overflow-wrap:anywhere; }
-.header h1 { margin:0; font-size:32px; text-shadow:1px 1px #000; }
-.header p { margin:2px 0; font-size:14px; }
-.nav { text-align:center; background:#eee; border-bottom:1px solid #777; padding:7px 4px; }
-button,.nav a { display:inline-block; margin:2px; padding:4px 12px; background:#ddd; border:2px outset white; color:#000; text-decoration:none; font:bold 13px Arial,sans-serif; cursor:pointer; }
-button:active { border-style:inset; } button:disabled { opacity:.6; cursor:default; }
-.marquee { background:#000; color:#0f0; font:13px "Courier New",monospace; padding:5px; overflow-wrap:anywhere; }
-.content { padding:10px; }
-.section { border:2px solid #888; margin-bottom:12px; }
-.section-title { background:#cbd9ec; border-bottom:1px solid #888; padding:6px 8px; font:bold 14px Arial,sans-serif; color:#10284b; }
-.section-body { padding:12px; }
-.toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-.toolbar input { flex:1; min-width:140px; }
-input,textarea { font:14px Arial,sans-serif; border:2px inset #ddd; padding:6px; max-width:100%; }
-form label { display:block; font:bold 13px Arial,sans-serif; margin:10px 0 4px; }
-form input,form textarea { width:100%; } textarea { resize:vertical; }
-.small { font:11px Arial,sans-serif; color:#555; }
-.preview { border:1px solid #777; margin:12px 0; }
-.table-wrap { overflow-x:auto; }
-table { border-collapse:collapse; width:100%; font:13px Arial,sans-serif; }
-th,td { border:1px solid #aaa; padding:8px; text-align:left; vertical-align:top; }
-th { background:#d5dfef; color:#10284b; } tbody tr:nth-child(odd) { background:#f3f5f9; }
-td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font-weight:bold; }
-.tag { display:inline-block; border:1px solid #999; background:#eee; padding:1px 4px; margin:0 4px 3px 0; font-size:10px; font-weight:bold; }
-.pinned { background:#ffffcc; } .locked { background:#ffdddd; }
-.status { padding:10px; font:13px Arial,sans-serif; } .error { color:#900; background:#ffe0e0; border:1px solid #900; }
-.footer { border-top:1px solid #888; background:#eee; padding:12px; text-align:center; font:11px Arial,sans-serif; color:#555; }
-[hidden] { display:none !important; }
-@media(max-width:650px) { .header h1 { font-size:26px; } th,td { padding:5px; } .section-body { padding:8px; } }
-</style>
-</head>
+    * {
+        box-sizing: border-box;
+    }
+
+    .page {
+        width: 906px;
+        max-width: 96%;
+        min-height: 100vh;
+    }
+
+    .content {
+        display: block;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .section {
+        border: 2px solid #777;
+        margin-bottom: 10px;
+        background: #fafafa;
+    }
+
+    .section-title {
+        background: #c5d5ef;
+        border-bottom: 2px solid #777;
+        padding: 5px 7px;
+        font-weight: bold;
+        color: #10264d;
+    }
+
+    .section-body {
+        padding: 12px;
+    }
+
+    .toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .toolbar input {
+        flex: 1;
+        min-width: 140px;
+        margin-bottom: 0;
+    }
+
+    form label {
+        display: block;
+        font-weight: bold;
+        margin: 10px 0 4px;
+    }
+
+    .preview {
+        border: 1px solid #777;
+        margin: 12px 0;
+    }
+
+    .preview .header {
+        background: linear-gradient(#4c6fae, #1d396c);
+        color: white;
+        padding: 8px 12px;
+        border-bottom: 3px ridge #aaa;
+        overflow-wrap: anywhere;
+    }
+
+    .preview .header h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 30px;
+        text-shadow: 2px 2px #111;
+    }
+
+    .preview .header p {
+        margin: 2px 0 0;
+        font-size: 12px;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th,
+    td {
+        border: 1px solid #aaa;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        background: #c5d5ef;
+        color: #10264d;
+    }
+
+    tbody tr:nth-child(odd) {
+        background: #f3f5f9;
+    }
+
+    td:first-child {
+        width: 60%;
+        overflow-wrap: anywhere;
+    }
+
+    td a {
+        font-weight: bold;
+    }
+
+    .tag {
+        display: inline-block;
+        border: 1px solid #999;
+        background: #eee;
+        padding: 1px 4px;
+        margin: 0 4px 3px 0;
+        font-size: 10px;
+        font-weight: bold;
+    }
+
+    .pinned {
+        background: #ffffcc;
+    }
+
+    .locked {
+        background: #ffdddd;
+    }
+
+    .status {
+        display: block;
+        padding: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .error {
+        color: #900;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 650px) {
+        th,
+        td {
+            padding: 5px;
+        }
+
+        .section-body {
+            padding: 8px;
+        }
+
+        .preview .header h1 {
+            font-size: 26px;
+        }
+    }
+</style></head>
 <body>
 <div class="page">
 <div class="header"><h1>YJ's World?</h1><p>Community forums</p></div>
