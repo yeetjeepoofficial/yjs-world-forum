@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YJ's World - Forums</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; background:#eee; color:#111; font-family:"Times New Roman",serif; }
+.page { width:900px; max-width:calc(100% - 20px); margin:auto; background:white; border:1px solid #777; min-height:100vh; }
+.header { background:linear-gradient(#4169a1,#203d6e); color:white; padding:10px 14px; border:1px solid #777; overflow-wrap:anywhere; }
+.header h1 { margin:0; font-size:32px; text-shadow:1px 1px #000; }
+.header p { margin:2px 0; font-size:14px; }
+.nav { text-align:center; background:#eee; border-bottom:1px solid #777; padding:7px 4px; }
+button,.nav a { display:inline-block; margin:2px; padding:4px 12px; background:#ddd; border:2px outset white; color:#000; text-decoration:none; font:bold 13px Arial,sans-serif; cursor:pointer; }
+button:active { border-style:inset; } button:disabled { opacity:.6; cursor:default; }
+.marquee { background:#000; color:#0f0; font:13px "Courier New",monospace; padding:5px; overflow-wrap:anywhere; }
+.content { padding:10px; }
+.section { border:2px solid #888; margin-bottom:12px; }
+.section-title { background:#cbd9ec; border-bottom:1px solid #888; padding:6px 8px; font:bold 14px Arial,sans-serif; color:#10284b; }
+.section-body { padding:12px; }
+.toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.toolbar input { flex:1; min-width:140px; }
+input,textarea { font:14px Arial,sans-serif; border:2px inset #ddd; padding:6px; max-width:100%; }
+form label { display:block; font:bold 13px Arial,sans-serif; margin:10px 0 4px; }
+form input,form textarea { width:100%; } textarea { resize:vertical; }
+.small { font:11px Arial,sans-serif; color:#555; }
+.preview { border:1px solid #777; margin:12px 0; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font:13px Arial,sans-serif; }
+th,td { border:1px solid #aaa; padding:8px; text-align:left; vertical-align:top; }
+th { background:#d5dfef; color:#10284b; } tbody tr:nth-child(odd) { background:#f3f5f9; }
+td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font-weight:bold; }
+.tag { display:inline-block; border:1px solid #999; background:#eee; padding:1px 4px; margin:0 4px 3px 0; font-size:10px; font-weight:bold; }
+.pinned { background:#ffffcc; } .locked { background:#ffdddd; }
+.status { padding:10px; font:13px Arial,sans-serif; } .error { color:#900; background:#ffe0e0; border:1px solid #900; }
+.footer { border-top:1px solid #888; background:#eee; padding:12px; text-align:center; font:11px Arial,sans-serif; color:#555; }
+[hidden] { display:none !important; }
+@media(max-width:650px) { .header h1 { font-size:26px; } th,td { padding:5px; } .section-body { padding:8px; } }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="header"><h1>YJ's World?</h1><p>Community forums</p></div>
+<div class="nav"><a href="index.html">Home</a><a href="forums.html">Forums</a><a href="members.html">Members</a><a href="index.html#signup">Join</a><a href="index.html#login">Member Login</a></div>
+<div class="marquee">*** Welcome to the community forums! Create your own corner of YJ's World! ***</div>
+<div class="content">
+<div class="section">
+<div class="section-title">Community Forums</div>
+<div class="section-body">
+<div class="toolbar"><input id="search" type="search" placeholder="Search forums..." aria-label="Search forums"><button id="refresh" type="button">Refresh</button><button id="newThread" type="button" hidden>+ Create Forum</button></div>
+<p id="authStatus" class="small">Checking login...</p>
+<div id="listStatus" class="status" role="status">Loading forums...</div>
+<div class="table-wrap"><table id="forumTable" hidden><thead><tr><th>Forum / Creator</th><th>Replies</th><th>Last activity</th></tr></thead><tbody id="forumRows"></tbody></table></div>
+<div class="toolbar"><button id="previous" type="button" disabled>Previous</button><span id="pageStatus" class="small"></span><button id="next" type="button" disabled>Next</button></div>
+</div></div>
+<div class="section" id="createSection" hidden>
+<div class="section-title">Create Your Own Forum</div>
+<div class="section-body"><form id="createForm">
+<label for="title">Forum title (required)</label><input id="title" maxlength="80" required placeholder="The Programming Corner">
+<label for="subtitle">Subtitle</label><input id="subtitle" maxlength="160" placeholder="A place for programmers of all skill levels.">
+<label for="marquee">Green text bar</label><input id="marquee" maxlength="250" placeholder="*** Welcome to my forum! ***">
+<label for="text">Opening post (required)</label><textarea id="text" maxlength="10000" rows="6" required placeholder="Introduce your forum..."></textarea>
+<p class="small">Header preview:</p><div class="preview"><div class="header"><h1 id="previewTitle">Your forum title</h1><p id="previewSubtitle">Your subtitle</p></div><div class="marquee" id="previewMarquee">*** Your green text bar ***</div></div>
+<button id="submitThread" type="submit">Create Forum</button><button id="cancel" type="button">Cancel</button><div id="createStatus" role="status" class="status" hidden></div>
+</form></div></div>
+</div><div class="footer"><strong>YJ's World?</strong><p>Community forums &copy; 2026</p></div>
+</div>
+<script>
+const API_BASE = "https://retry-yjs-world-2.onrender.com";
+const $ = id => document.getElementById(id);
+let auth = null, threads = [], page = 1, loading = false;
+const PAGE_SIZE = 25;
+async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.error || `Request failed (${response.status}).`);
+    return data;
+}
+async function loadAuth() {
+    auth = null;
+    for (const [key, endpoint] of [["yjs_world_owner_token", "/api/owner/me"], ["yjs_world_member_token", "/api/me"]]) {
+        const token = localStorage.getItem(key);
+        if (!token) continue;
+        try {
+            const data = await api(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+            auth = { token, username: data.username || data.member?.username || "Member" };
+            break;
+        } catch (error) { console.warn("Authentication check failed:", error); }
+    }
+    $("newThread").hidden = !auth;
+    $("authStatus").textContent = auth ? `Logged in as ${auth.username}` : "Log in to create a forum or submit replies.";
+    if (!auth) $("createSection").hidden = true;
+}
+function status(id, message, error = false) {
+    const element = $(id); element.textContent = message; element.hidden = !message;
+    element.classList.toggle("error", error);
+}
+function dateLabel(value) {
+    const date = new Date(value || "");
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+function renderThreads() {
+    const query = $("search").value.trim().toLowerCase();
+    const filtered = threads.filter(t => [t.title,t.subtitle,t.author].some(v => String(v || "").toLowerCase().includes(query)));
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    page = Math.min(Math.max(1,page),pages);
+    $("forumRows").replaceChildren();
+    for (const thread of filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)) {
+        const row = document.createElement("tr");
+        const info = row.insertCell();
+        for (const [active,label,cls] of [[thread.pinned,"PINNED","pinned"],[thread.locked,"LOCKED","locked"]]) {
+            if (!active) continue;
+            const tag = document.createElement("span"); tag.className = `tag ${cls}`; tag.textContent = label; info.append(tag);
+        }
+        const link = document.createElement("a"); link.href = `thread.html?id=${encodeURIComponent(thread._id)}`; link.textContent = thread.title || "Untitled forum"; info.append(link);
+        const subtitle = document.createElement("div"); subtitle.textContent = thread.subtitle || ""; info.append(subtitle);
+        const author = document.createElement("div"); author.className = "small"; author.textContent = `Created by ${thread.author || "Unknown member"}`; info.append(author);
+        row.insertCell().textContent = Number.isFinite(thread.replyCount) ? String(thread.replyCount) : "—";
+        row.insertCell().textContent = dateLabel(thread.lastActivity || thread.created);
+        $("forumRows").append(row);
+    }
+    $("forumTable").hidden = !filtered.length;
+    status("listStatus", filtered.length ? "" : query ? "No matching forums." : "No forums yet. Create the first one!");
+    $("pageStatus").textContent = `${filtered.length} forum(s) · Page ${page} of ${pages}`;
+    $("previous").disabled = page <= 1; $("next").disabled = page >= pages;
+}
+async function loadThreads() {
+    if (loading) return;
+    loading = true; $("refresh").disabled = true;
+    try {
+        const data = await api("/api/threads");
+        const list = Array.isArray(data) ? data : data?.threads;
+        if (!Array.isArray(list)) throw new Error("Invalid forum listing response.");
+        threads = list.filter(t => t && typeof t._id === "string" && /^[a-f0-9]{24}$/i.test(t._id));
+        threads.sort((a,b) => Number(Boolean(b.pinned))-Number(Boolean(a.pinned)) || (Date.parse(b.lastActivity || b.created)||0)-(Date.parse(a.lastActivity || a.created)||0));
+        renderThreads();
+    } catch (error) { status("listStatus", `Unable to load forums: ${error.message}`, true); }
+    finally { loading = false; $("refresh").disabled = false; }
+}
+function preview() {
+    $("previewTitle").textContent = $("title").value || "Your forum title";
+    $("previewSubtitle").textContent = $("subtitle").value || "Your subtitle";
+    $("previewMarquee").textContent = $("marquee").value || "*** Your green text bar ***";
+}
+for (const id of ["title","subtitle","marquee"]) $(id).addEventListener("input",preview);
+$("search").addEventListener("input",()=>{page=1;renderThreads();});
+$("previous").addEventListener("click",()=>{page--;renderThreads();});
+$("next").addEventListener("click",()=>{page++;renderThreads();});
+$("refresh").addEventListener("click",loadThreads);
+$("newThread").addEventListener("click",()=>{if(auth){$("createSection").hidden=false;$("title").focus();}});
+$("cancel").addEventListener("click",()=>{$("createSection").hidden=true;});
+$("createForm").addEventListener("submit",async event=>{
+    event.preventDefault(); if(!auth || $("submitThread").disabled) return;
+    const body = Object.fromEntries(["title","subtitle","marquee","text"].map(id=>[id,$(id).value.trim()]));
+    if(!body.title || !body.text){status("createStatus","Enter a title and opening post.",true);return;}
+    $("submitThread").disabled=true; status("createStatus","Creating forum...");
+    try {
+        const result = await api("/api/threads",{method:"POST",headers:{Authorization:`Bearer ${auth.token}`},body:JSON.stringify(body)});
+        const id = result?._id || result?.thread?._id;
+        if(typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id)) throw new Error("The server did not return a valid forum ID. Refresh before trying again.");
+        location.href=`thread.html?id=${encodeURIComponent(id)}`;
+    } catch(error){status("createStatus",error.message,true);}
+    finally{$("submitThread").disabled=false;}
+});
+loadAuth(); loadThreads();
+</script>
+</body>
+</html>
