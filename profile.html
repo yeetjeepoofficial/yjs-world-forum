@@ -10,428 +10,328 @@
 
     <title>YJ's World - Member Profile</title>
 
-    <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            background: #eeeeee;
-            color: #111111;
-            font-family: "Times New Roman", Times, serif;
-        }
+    <link rel="stylesheet" href="/styles.css">
 
-        body {
-            min-height: 100vh;
-        }
+<style>
+    * {
+        box-sizing: border-box;
+    }
 
-        .page {
-            width: 900px;
-            max-width: calc(100% - 20px);
-            margin: 0 auto;
-            background: #ffffff;
-            border-left: 1px solid #777777;
-            border-right: 1px solid #777777;
-            min-height: 100vh;
-        }
+    .page {
+        width: 906px;
+        max-width: 96%;
+        min-height: 100vh;
+    }
 
-        .header {
-            background:
-                linear-gradient(
-                    #4169a1,
-                    #203d6e
-                );
-            color: white;
-            border: 1px solid #777777;
-            padding: 10px 14px;
-        }
+    .content {
+        display: block;
+    }
 
-        .header h1 {
-            margin: 0;
-            font-size: 32px;
-            text-shadow: 1px 1px #000000;
-        }
+    .section {
+        border: 2px solid #777;
+        margin-bottom: 10px;
+        background: #fafafa;
+    }
 
-        .header p {
-            margin: 2px 0 0;
-            font-size: 14px;
-        }
+    .section-title {
+        background: #c5d5ef;
+        border-bottom: 2px solid #777;
+        padding: 5px 7px;
+        font-weight: bold;
+        color: #10264d;
+    }
 
-        .nav {
-            text-align: center;
-            background: #eeeeee;
-            border-bottom: 1px solid #777777;
-            padding: 7px 4px;
-        }
+    .section-body {
+        padding: 12px;
+    }
 
-        .nav a {
-            display: inline-block;
-            margin: 0 4px;
-            padding: 4px 14px;
-            background: #dddddd;
-            border: 2px outset #ffffff;
-            color: #000000;
-            text-decoration: none;
-            font-weight: bold;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 13px;
-        }
+    /* PROFILE INFORMATION */
 
-        .nav a:hover {
-            background: #ffffff;
-        }
+    .profile-card {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+    }
 
-        .marquee {
-            background: #000000;
-            color: #00ff00;
-            font-family: "Courier New", monospace;
-            font-size: 13px;
-            padding: 5px;
-            overflow: hidden;
-            white-space: nowrap;
-        }
+    .profile-image-container {
+        width: 140px;
+        min-width: 140px;
+        text-align: center;
+    }
 
-        .content {
-            padding: 10px;
-        }
+    .profile-image,
+    .profile-image-placeholder {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        border: 2px inset #fff;
+        background: #ddd;
+    }
 
-        .section {
-            border: 2px solid #888888;
-            margin-bottom: 12px;
-            background: #ffffff;
-        }
+    .profile-image {
+        object-fit: cover;
+        display: block;
+    }
 
-        .section-title {
-            background: #cbd9ec;
-            border-bottom: 1px solid #888888;
-            padding: 6px 8px;
-            font-weight: bold;
-            color: #10284b;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 14px;
-        }
+    .profile-image-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        font-size: 12px;
+    }
 
-        .section-body {
-            padding: 12px;
-        }
+    .profile-info {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
 
+    .username {
+        font-size: 28px;
+        margin: 0 0 5px;
+        color: #003399;
+    }
+
+    /* ROLE BADGES */
+
+    .admin-badge,
+    .co-owner-badge,
+    .member-badge,
+    .custom-role-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .admin-badge {
+        background: #ffff99;
+        border: 1px solid #990;
+        color: #330;
+    }
+
+    .co-owner-badge {
+        background: #d9ccff;
+        border: 1px solid #7755aa;
+        color: #325;
+    }
+
+    .member-badge {
+        background: #ddd;
+        border: 1px solid #999;
+        color: #333;
+    }
+
+    .custom-role-badge {
+        margin-left: 4px;
+        border: 1px solid;
+        overflow-wrap: anywhere;
+    }
+
+    /* CUSTOM ROLE CONTROLS */
+
+    .custom-role-controls {
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px solid #999;
+    }
+
+    .custom-role-controls summary {
+        cursor: pointer;
+        font-weight: bold;
+        color: #10264d;
+    }
+
+    .custom-role-controls input {
+        margin: 4px 4px 4px 0;
+        vertical-align: middle;
+    }
+
+    .custom-role-controls input[type="color"] {
+        width: 35px;
+        height: 24px;
+        padding: 1px;
+        cursor: pointer;
+    }
+
+    .custom-role-controls input[type="text"] {
+        max-width: 260px;
+    }
+
+    /* INFORMATION TABLE */
+
+    .info-table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 500px;
+    }
+
+    .info-table td {
+        border: 1px solid #bbb;
+        padding: 5px 7px;
+        vertical-align: top;
+    }
+
+    .info-table td:first-child {
+        width: 130px;
+        background: #eee;
+        font-weight: bold;
+    }
+
+    /* POST HISTORY */
+
+    .post-date {
+        float: right;
+        font-weight: normal;
+        font-size: 11px;
+        color: #555;
+    }
+
+    .post-body {
+        padding: 9px;
+        white-space: normal;
+    }
+
+    .post-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    /* PAGE STATES */
+
+    .center {
+        text-align: center;
+    }
+
+    .loading,
+    .empty {
+        text-align: center;
+    }
+
+    .loading {
+        padding: 25px;
+        color: #444;
+    }
+
+    .empty {
+        padding: 15px;
+        color: #555;
+    }
+
+    .error {
+        margin: 10px 0;
+        padding: 10px;
+        border: 1px solid #900;
+        color: #900;
+    }
+
+    /* BACK BUTTON */
+
+    .back-button {
+        display: inline-block;
+        padding: 5px 12px;
+        background: #d4d0c8;
+        border: 2px outset #fff;
+        color: #000;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .back-button:hover {
+        background: #fff;
+    }
+
+    .back-button:active {
+        border-style: inset;
+    }
+
+    /* PROFILE MODERATION */
+
+    .profile-moderation {
+        margin-top: 15px;
+        padding: 8px;
+        border: 1px solid #999;
+        background: #eee;
+        font-size: 12px;
+    }
+
+    .profile-moderation-title {
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .profile-moderation-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .profile-moderation-button {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .profile-moderation-button:hover {
+        background: #fff;
+    }
+
+    .profile-moderation-button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .profile-moderation-button.danger:hover {
+        background: #ffeaea;
+    }
+
+    .profile-moderation-button.admin-action {
+        background: #ffffcc;
+    }
+
+    .profile-moderation-button.admin-action:hover {
+        background: #ffffee;
+    }
+
+    /* RESPONSIVE LAYOUT */
+
+    @media (max-width: 650px) {
         .profile-card {
-            display: flex;
-            gap: 18px;
-            align-items: flex-start;
-        }
-
-        .profile-image-container {
-            width: 140px;
-            min-width: 140px;
-            text-align: center;
-        }
-
-        .profile-image {
-            width: 120px;
-            height: 120px;
-            object-fit: cover;
-            border: 2px inset #ffffff;
-            background: #dddddd;
-            display: block;
-            margin: 0 auto;
-        }
-
-        .profile-image-placeholder {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto;
-            border: 2px inset #ffffff;
-            background: #dddddd;
-            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            color: #555555;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
         }
 
-        .profile-info {
-            flex: 1;
-        }
-
-        .username {
-            font-size: 28px;
-            margin: 0 0 5px;
-            color: #003399;
-        }
-
-        .admin-badge,
-        .co-owner-badge,
-        .member-badge,
-        .custom-role-badge {
-            display: inline-block;
-            padding: 2px 6px;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .admin-badge {
-            background: #ffff99;
-            border: 1px solid #999900;
-            color: #333300;
-        }
-
-        .co-owner-badge {
-            background: #d9ccff;
-            border: 1px solid #7755aa;
-            color: #332255;
-        }
-
-        .member-badge {
-            background: #dddddd;
-            border: 1px solid #999999;
-            color: #333333;
-        }
-
-        .custom-role-badge {
-            margin-left: 4px;
-            border: 1px solid;
-            overflow-wrap: anywhere;
-        }
-
-        .custom-role-controls {
-            margin-top: 8px;
-            padding-top: 6px;
-            border-top: 1px solid #999999;
-        }
-
-        .custom-role-controls input {
-            margin: 4px 4px 4px 0;
-            vertical-align: middle;
-        }
-
-        .info-table {
-            border-collapse: collapse;
+        .profile-info,
+        .profile-image-container {
             width: 100%;
-            max-width: 500px;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 13px;
-        }
-
-        .info-table td {
-            border: 1px solid #bbbbbb;
-            padding: 5px 7px;
-            vertical-align: top;
-        }
-
-        .info-table td:first-child {
-            width: 130px;
-            background: #eeeeee;
-            font-weight: bold;
-        }
-
-        .post {
-            border: 1px solid #999999;
-            margin-bottom: 12px;
-            background: #ffffff;
-        }
-
-        .post-header {
-            background: #d5dfef;
-            border-bottom: 1px solid #999999;
-            padding: 6px 8px;
-            font-weight: bold;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 14px;
-            color: #10284b;
         }
 
         .post-date {
-            float: right;
-            font-weight: normal;
-            font-size: 11px;
-            color: #555555;
+            float: none;
+            display: block;
+            margin-top: 3px;
         }
 
-        .post-body {
-            padding: 9px;
-        }
-
-        .post-text {
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            font-size: 14px;
-        }
-
-        .small {
-            font-size: 11px;
-            color: #555555;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .center {
-            text-align: center;
-        }
-
-        .loading {
-            padding: 25px;
-            text-align: center;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #444444;
-        }
-
-        .error {
-            margin: 10px 0;
-            padding: 10px;
-            border: 1px solid #990000;
-            background: #ffe0e0;
-            color: #990000;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 13px;
-        }
-
-        .empty {
-            padding: 15px;
-            text-align: center;
-            color: #555555;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 13px;
-        }
-
-        .back-button {
-            display: inline-block;
-            padding: 5px 12px;
-            background: #dddddd;
-            border: 2px outset #ffffff;
-            color: #000000;
-            text-decoration: none;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .back-button:hover {
-            background: #ffffff;
-        }
-
-        .footer {
-            border-top: 1px solid #888888;
-            background: #eeeeee;
-            text-align: center;
-            padding: 12px;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            color: #555555;
-        }
-
-        .footer a {
-            color: #0000cc;
-        }
-
-        /* ================================
-           PROFILE MODERATION
-           ================================ */
-
-        .profile-moderation {
-            margin-top: 15px;
-            padding: 8px;
-            border: 1px solid #999999;
-            background: #eeeeee;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
-        }
-
-        .profile-moderation-title {
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .profile-moderation-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-
-        .profile-moderation-button {
+        .nav a {
+            margin: 2px;
             padding: 4px 8px;
-            background: #dddddd;
-            border: 2px outset #ffffff;
-            color: #000000;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
         }
-
-        .profile-moderation-button:hover {
-            background: #ffffff;
-        }
-
-        .profile-moderation-button:active {
-            border-style: inset;
-        }
-
-        .profile-moderation-button.danger {
-            background: #ffdddd;
-            border-color: #ffffff;
-        }
-
-        .profile-moderation-button.danger:hover {
-            background: #ffeaea;
-        }
-
-        .profile-moderation-button.admin-action {
-            background: #ffffcc;
-        }
-
-        .profile-moderation-button.admin-action:hover {
-            background: #ffffee;
-        }
-
-        @media (max-width: 650px) {
-
-            .profile-card {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .profile-info {
-                width: 100%;
-            }
-
-            .profile-image-container {
-                width: 100%;
-            }
-
-            .post-date {
-                float: none;
-                display: block;
-                margin-top: 3px;
-            }
-
-            .nav a {
-                margin: 2px;
-                padding: 4px 8px;
-            }
-
-            .header h1 {
-                font-size: 26px;
-            }
-
-        }
-    </style>
+    }
+</style>
 </head>
 
 <body>
 
 <div class="page">
 
-    <div class="header">
-
-        <h1>YJ's World?</h1>
-
-        <p>
-            Lowkey an easter egg.
-        </p>
-
-    </div>
+    <header class="topbar">
+    <h1>YJ's World</h1>
+    <div class="tagline" data-tagline>TAGLINE_NOT_FOUND</div>
+    <script src="/taglines.js" defer></script>
+</header>
 
 
     <div class="nav">
