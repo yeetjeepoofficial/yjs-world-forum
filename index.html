@@ -2654,6 +2654,38 @@
            POSTS
            ========================================================= */
 
+        let postRefreshTimer = null;
+
+const postEvents = new EventSource(
+    API_BASE + "/api/events"
+);
+
+function schedulePostRefresh() {
+    clearTimeout(postRefreshTimer);
+
+    postRefreshTimer = setTimeout(async () => {
+        try {
+            await loadPosts();
+        } catch (error) {
+            console.error("Post refresh failed:", error);
+        }
+    }, 1000);
+}
+
+postEvents.addEventListener(
+    "posts-updated",
+    schedulePostRefresh
+);
+
+postEvents.addEventListener(
+    "open",
+    schedulePostRefresh
+);
+
+postEvents.onerror = () => {
+    console.warn("Live post connection interrupted.");
+};
+        
         function renderPosts() {
 
             const list =
