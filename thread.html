@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YJ's World - Forum</title>
 <style>
+.edit-forum-fields { margin-top: 8px; }
+.edit-forum-fields .toolbar { margin-top: 10px; }
+.edit-forum-fields .small { margin-top: 6px; }
+#editForum { margin: 0 0 10px; }
 .delete-reply {
     float: right;
     background: #f0caca;
@@ -67,6 +71,26 @@ td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font
 <div class="marquee"><span id="marquee"></span></div>
 <div class="content"><p><a href="forums.html">&laquo; All Forums</a></p>
 <div id="status" class="status" role="status">Loading...</div>
+<button id="editForum" type="button" hidden>Edit Forum Header</button>
+<div id="editFieldsSection" class="section" hidden>
+    <div class="section-title">Edit Forum Header</div>
+    <div class="section-body">
+        <form id="editFieldsForm" class="edit-forum-fields">
+            <label for="editTitle">Forum title</label>
+            <input id="editTitle" maxlength="80" required>
+            <label for="editSubtitle">Subtitle / tagline</label>
+            <input id="editSubtitle" maxlength="160">
+            <label for="editMarquee">Green marquee text</label>
+            <input id="editMarquee" maxlength="250">
+            <p class="small">Only changes these three header fields. Existing posts and replies stay untouched.</p>
+            <div class="toolbar">
+                <button id="saveFields" type="submit">Save Changes</button>
+                <button id="cancelFields" type="button">Cancel</button>
+            </div>
+            <div id="editFieldsStatus" class="status" role="status" hidden></div>
+        </form>
+    </div>
+</div>
 <div id="discussion" hidden><div class="section"><div class="section-title">Forum Discussion <span id="flags"></span></div><div class="section-body"><div id="opening"></div><div id="replies"></div><div class="toolbar"><button id="prev">Previous</button><span id="pages" class="small"></span><button id="next">Next</button><button id="refresh">Refresh</button><button id="sticky" hidden>Sticky Thread</button><span id="stickyStatus" role="status" class="small"></span></div></div></div>
 <div class="section"><div class="section-title">Post a Reply</div><div class="section-body"><p id="authStatus" class="small"></p><form id="replyForm" hidden><label for="reply">Your post</label><textarea id="reply" rows="6" maxlength="10000" required></textarea><button id="send">Submit Post</button></form><div id="replyStatus" role="status"></div></div></div></div></div>
 <div class="footer"><strong>YJ's World?</strong><p>Community forums &copy; 2026</p></div></div>
@@ -76,6 +100,7 @@ const $ = id => document.getElementById(id);
 const id = new URLSearchParams(location.search).get("id");
 const base = "/api/threads/" + encodeURIComponent(id || "");
 let auth = null, thread = null, page = 1, total = 0, loading = false, pending = false, timer;
+let authorRoleCache = new Map(), editAllowed = false, editCheckSerial = 0;
 async function api(path, options = {}) {
     const response = await fetch(API_BASE + path, {...options, headers:{"Content-Type":"application/json", ...(options.headers || {})}});
     const data = await response.json().catch(()=>null);
@@ -86,10 +111,37 @@ async function loadAuth() {
     for (const key of ["yjs_world_owner_token", "yjs_world_member_token"]) {
         try { const token = localStorage.getItem(key); if (!token) continue;
             const data = await api("/api/me", {headers:{Authorization:`Bearer ${token}`}});
-            auth = {token, username:data.username, role:data.role}; break;
+            auth = {token, username:data.username, role:data.role, memberId:data.member?._id || null}; break;
         } catch (error) { console.warn(error); }
     }
     updateComposer();
+    updateEditPermissions();
+}
+async function updateEditPermissions() {
+    const check = ++editCheckSerial;
+    let allowed = false;
+    if (thread && auth) {
+        if (auth.role === "owner") allowed = true;
+        else if (auth.memberId && String(thread.authorId) === String(auth.memberId)) allowed = true;
+        else if (["admin", "co-owner"].includes(auth.role) && thread.authorId) {
+            try {
+                if (!authorRoleCache.has(String(thread.authorId))) {
+                    const author = await api("/api/members/" + encodeURIComponent(thread.authorId));
+                    authorRoleCache.set(String(thread.authorId), author.role || "member");
+                }
+                const targetRole = authorRoleCache.get(String(thread.authorId));
+                allowed = auth.role === "co-owner"
+                    ? ["member", "admin"].includes(targetRole)
+                    : targetRole === "member";
+            } catch (error) {
+                console.warn("Could not check forum edit permissions:", error);
+            }
+        }
+    }
+    if (check !== editCheckSerial) return;
+    editAllowed = allowed;
+    $("editForum").hidden = !allowed;
+    if (!allowed) $("editFieldsSection").hidden = true;
 }
 let stickyBusy = false;
 function updateSticky() {
@@ -198,10 +250,56 @@ async function load() {
         $("pages").textContent=`Page ${page} of ${max} | ${total} replies`;
         $("prev").disabled=page<=1; $("next").disabled=page>=max;
         $("status").hidden=true; $("discussion").hidden=false; updateComposer();
+        await updateEditPermissions();
     } catch(error) { $("status").hidden=false; $("status").className="status error"; $("status").textContent=error.message;
-        if(error.status===404) {thread=null; $("discussion").hidden=true; $("title").textContent="Forum not found";} }
+        if(error.status===404) {thread=null; $("discussion").hidden=true; $("title").textContent="Forum not found"; updateEditPermissions();} }
     finally {loading=false; if(pending){pending=false; load();}}
 }
+$("editForum").addEventListener("click", () => {
+    if (!thread || !editAllowed) return;
+    $("editTitle").value = thread.title || "";
+    $("editSubtitle").value = thread.subtitle || "";
+    $("editMarquee").value = thread.marquee || "";
+    $("editFieldsSection").hidden = false;
+    $("editFieldsStatus").hidden = true;
+    $("editTitle").focus();
+});
+$("cancelFields").addEventListener("click", () => {
+    $("editFieldsSection").hidden = true;
+});
+$("editFieldsForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!thread || !auth || !editAllowed || $("saveFields").disabled) return;
+    const values = {
+        title: $("editTitle").value.trim(),
+        subtitle: $("editSubtitle").value.trim(),
+        marquee: $("editMarquee").value.trim()
+    };
+    const message = $("editFieldsStatus");
+    message.hidden = false;
+    message.className = "status";
+    if (!values.title) {
+        message.className = "status error";
+        message.textContent = "Forum title cannot be empty.";
+        return;
+    }
+    $("saveFields").disabled = true;
+    message.textContent = "Saving header...";
+    try {
+        await api(base, {
+            method: "PATCH",
+            headers: { Authorization: `Bearer ${auth.token}` },
+            body: JSON.stringify(values)
+        });
+        $("editFieldsSection").hidden = true;
+        await load();
+    } catch (error) {
+        message.className = "status error";
+        message.textContent = "Could not update forum header: " + error.message;
+    } finally {
+        $("saveFields").disabled = false;
+    }
+});
 $("prev").onclick=()=>{if(page>1){page--;load();}};
 $("next").onclick=()=>{if(page<Math.ceil(total/50)){page++;load();}};
 $("refresh").onclick=load;
