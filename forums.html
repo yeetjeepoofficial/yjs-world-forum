@@ -142,6 +142,21 @@
         background: #ffdddd;
     }
 
+    .forum-delete {
+        display: inline-block;
+        margin-top: 7px;
+        padding: 3px 7px;
+        font-size: 11px;
+        background: #f0caca;
+        border: 1px solid #9c4545;
+        color: #611;
+        cursor: pointer;
+    }
+
+    .forum-delete:disabled {
+        cursor: wait;
+    }
+
     .status {
         display: block;
         padding: 10px;
@@ -206,6 +221,7 @@
 const API_BASE = "https://api.yjs-world.net";
 const $ = id => document.getElementById(id);
 let auth = null, threads = [], page = 1, loading = false;
+let memberRoles = new Map();
 const PAGE_SIZE = 25;
 async function api(path, options = {}) {
     const response = await fetch(API_BASE + path, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
@@ -220,11 +236,28 @@ async function loadAuth() {
         if (!token) continue;
         try {
             const data = await api(endpoint, { headers: { Authorization: `Bearer ${token}` } });
-            auth = { token, username: data.username || data.member?.username || "Member" };
+            auth = {
+                token,
+                username: data.username || data.member?.username || "Member",
+                role: data.role || data.member?.role || "member",
+                memberId: data.member?._id || null
+            };
             break;
         } catch (error) { console.warn("Authentication check failed:", error); }
     }
+    if (auth && ["admin", "co-owner"].includes(auth.role)) {
+        try {
+            const people = await api("/api/members");
+            memberRoles = new Map(people.map(person => [person._id, person.role || "member"]));
+        } catch (error) {
+            console.warn("Could not load member roles for forum moderation:", error);
+            memberRoles = new Map();
+        }
+    } else {
+        memberRoles = new Map();
+    }
     $("newThread").hidden = !auth;
+    renderThreads();
     $("authStatus").textContent = auth ? `Logged in as ${auth.username}` : "Log in to create a forum or submit replies.";
     if (!auth) $("createSection").hidden = true;
 }
@@ -236,6 +269,34 @@ function dateLabel(value) {
     const date = new Date(value || "");
     return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
+function canDeleteForum(thread) {
+    if (!auth || !["owner", "co-owner", "admin"].includes(auth.role)) return false;
+    if (auth.role === "owner") return true;
+    if (thread.authorId && thread.authorId === auth.memberId) return true;
+    const authorRole = thread.authorId == null ? "owner" : memberRoles.get(thread.authorId);
+    if (auth.role === "co-owner") return authorRole === "member" || authorRole === "admin";
+    return authorRole === "member";
+}
+
+async function deleteForum(thread, button) {
+    if (!canDeleteForum(thread) || button.disabled) return;
+    const title = thread.title || "Untitled forum";
+    if (!confirm(`Delete the forum "${title}" and all of its replies? This cannot be undone.`)) return;
+    button.disabled = true;
+    status("listStatus", `Deleting "${title}"...`);
+    try {
+        await api(`/api/threads/${encodeURIComponent(thread._id)}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${auth.token}` }
+        });
+        threads = threads.filter(item => item._id !== thread._id);
+        renderThreads();
+    } catch (error) {
+        status("listStatus", `Could not delete "${title}": ${error.message}`, true);
+        button.disabled = false;
+    }
+}
+
 function renderThreads() {
     const query = $("search").value.trim().toLowerCase();
     const filtered = threads.filter(t => [t.title,t.subtitle,t.author].some(v => String(v || "").toLowerCase().includes(query)));
@@ -252,6 +313,15 @@ function renderThreads() {
         const link = document.createElement("a"); link.href = `thread.html?id=${encodeURIComponent(thread._id)}`; link.textContent = thread.title || "Untitled forum"; info.append(link);
         const subtitle = document.createElement("div"); subtitle.textContent = thread.subtitle || ""; info.append(subtitle);
         const author = document.createElement("div"); author.className = "small"; author.textContent = `Created by ${thread.author || "Unknown member"}`; info.append(author);
+        if (canDeleteForum(thread)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "forum-delete";
+            button.textContent = "Delete Forum";
+            button.setAttribute("aria-label", `Delete forum: ${thread.title || "Untitled forum"}`);
+            button.addEventListener("click", () => deleteForum(thread, button));
+            info.append(button);
+        }
         row.insertCell().textContent = Number.isFinite(thread.replyCount) ? String(thread.replyCount) : "—";
         row.insertCell().textContent = dateLabel(thread.lastActivity || thread.created);
         $("forumRows").append(row);
