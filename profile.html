@@ -463,7 +463,7 @@
      * Stored authentication tokens.
      */
 
-    const memberToken =
+    let memberToken =
         localStorage.getItem(
             "yjs_world_member_token"
         ) || "";
@@ -928,6 +928,59 @@
             await loadProfile();
         } catch (error) {
             alert(error.message);
+        }
+    }
+
+    function isOwnProfile(member) {
+        return currentAuth?.type === "member" && member &&
+            String(currentAuth.member._id) === String(member._id);
+    }
+
+    function buildUsernameControls(member) {
+        const own = isOwnProfile(member);
+        if (!own && !canModerateTarget(member)) return "";
+        return `
+            <div class="profile-moderation">
+                <details>
+                    <summary style="cursor:pointer;font-weight:bold;">${own ? "Change Username" : "Rename Member"}</summary>
+                    <form id="renameForm" onsubmit="changeUsername(event)">
+                        <p class="small">1–24 characters. Your username is also your login name.</p>
+                        <label for="newUsername">New username</label>
+                        <input type="text" id="newUsername" maxlength="24" required value="${escapeHTML(member.username)}">
+                        ${own ? '<label for="renamePassword">Current password</label><input type="password" id="renamePassword" autocomplete="current-password" required>' : ''}
+                        <button type="submit" id="saveUsername" class="profile-moderation-button">Save Username</button>
+                    </form>
+                </details>
+            </div>`;
+    }
+
+    async function changeUsername(event) {
+        event.preventDefault();
+        const own = isOwnProfile(profileMember);
+        if (!own && !canModerateTarget(profileMember)) return;
+        const username = document.getElementById("newUsername").value.trim();
+        if (!username || username.length > 24) return alert("Enter a username of 1–24 characters.");
+        const button = document.getElementById("saveUsername");
+        if (button.disabled) return;
+        if (!own && !confirm(`Rename ${profileMember.username} to ${username}?`)) return;
+        const token = currentAuth.type === "owner" ? ownerToken : memberToken;
+        const body = { username };
+        if (own) body.password = document.getElementById("renamePassword").value;
+        button.disabled = true;
+        try {
+            const result = await api(own ? "/api/me/username" : `/api/moderation/members/${encodeURIComponent(profileMember._id)}/username`, {
+                method: "PATCH", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body)
+            });
+            if (own && result.token) {
+                memberToken = result.token;
+                localStorage.setItem("yjs_world_member_token", memberToken);
+            }
+            await loadProfile();
+            alert("Username updated!");
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
         }
     }
 
@@ -1874,6 +1927,7 @@
 
 
                     ${buildAvatarControls(member)}
+                    ${buildUsernameControls(member)}
                     ${moderationControls}
 
                 </div>
