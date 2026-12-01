@@ -103,16 +103,85 @@ function updateComposer() {
     $("replyForm").hidden = !auth || !thread || thread.locked;
     $("authStatus").textContent = thread?.locked ? "This forum is locked." : auth ? `Logged in as ${auth.username}` : "Log in to submit posts.";
 }
-function post(item, opening=false) {
-    const box = document.createElement("article"); box.className="post";
-    const meta = document.createElement("div"); meta.className="post-meta";
-    const author = document.createElement(item.authorId ? "a" : "strong");
+function post(item, opening = false) {
+    const box = document.createElement("article");
+    box.className = "post";
+
+    const meta = document.createElement("div");
+    meta.className = "post-meta";
+
+    const author = document.createElement(
+        item.authorId ? "a" : "strong"
+    );
+
     author.textContent = item.author || "Unknown member";
-    if(item.authorId) author.href="profile.html?id="+encodeURIComponent(item.authorId);
+
+    if (item.authorId) {
+        author.href =
+            "profile.html?id=" +
+            encodeURIComponent(item.authorId);
+    }
+
     const date = new Date(item.created);
-    meta.append(author, document.createTextNode((opening ? " | Opening post" : "") + (Number.isNaN(date.getTime()) ? "" : " | " + date.toLocaleString())));
-    const text = document.createElement("div"); text.className="post-text"; text.textContent=item.text || "";
-    box.append(meta,text); return box;
+
+    meta.append(
+        author,
+        document.createTextNode(
+            (opening ? " | Opening post" : "") +
+            (Number.isNaN(date.getTime())
+                ? ""
+                : " | " + date.toLocaleString())
+        )
+    );
+
+    if (
+        !opening &&
+        item._id &&
+        ["owner", "co-owner"].includes(auth?.role)
+    ) {
+        const del = document.createElement("button");
+
+        del.className = "delete-reply";
+        del.textContent = "Delete";
+        del.type = "button";
+
+        del.onclick = async () => {
+            if (!confirm("Permanently delete this comment?")) {
+                return;
+            }
+
+            del.disabled = true;
+
+            try {
+                await api(
+                    "/api/replies/" +
+                    encodeURIComponent(item._id),
+                    {
+                        method: "DELETE",
+                        headers: {
+                            Authorization: `Bearer ${auth.token}`
+                        }
+                    }
+                );
+
+                await load();
+
+            } catch (error) {
+                alert(error.message);
+                del.disabled = false;
+            }
+        };
+
+        meta.appendChild(del);
+    }
+
+    const text = document.createElement("div");
+    text.className = "post-text";
+    text.textContent = item.text || "";
+
+    box.append(meta, text);
+
+    return box;
 }
 async function load() {
     if (loading) { pending=true; return; } loading=true;
