@@ -94,28 +94,24 @@
                     class="box welcome"
                     id="home"
                 >
-
-                    <div class="box-title">
-                        Important Notice
-                    </div>
-
+                    <div class="box-title" id="noticeTitle">Important Notice</div>
+                    <div class="box-body" id="noticeText" style="white-space:pre-wrap;overflow-wrap:anywhere;">Loading notice...</div>
+                </section>
+                <section class="box" id="noticeTools" style="display:none;">
+                    <div class="box-title">Notice Controls</div>
                     <div class="box-body">
-
-                        Welcome to YJ's World for the pfpbfbajillionth time
-                        <br><br>
-
-                        Unfortunately, due to the ability to use page source to view taglines and edit the tagline in the browser to take screenshots, we can't have the challenge anymore
-
-                        <br><br>
-
-That also means that there will no longer be a custom role or stickied thread if you have screenshots of all 50 taglines because we have no way to tell that the screenshots are legitimate.
-
-                        <br><br>
-
-Apologies for the inconvenience :(
-                        
+                        <button type="button" id="editNotice">Edit Notice</button>
+                        <form id="noticeForm" style="display:none;margin-top:8px;">
+                            <label for="noticeTitleInput">Title:</label>
+                            <input id="noticeTitleInput" maxlength="120" required>
+                            <label for="noticeTextInput">Text:</label>
+                            <textarea id="noticeTextInput" maxlength="10000" rows="8"></textarea>
+                            <label><input type="checkbox" id="noticeVisible" style="width:auto;"> Show notice to visitors</label>
+                            <button type="submit" id="saveNotice">Save Notice</button>
+                            <button type="button" id="cancelNotice">Cancel</button>
+                        </form>
+                        <div id="noticeStatus" class="status" role="status"></div>
                     </div>
-
                 </section>
 
 
@@ -1508,6 +1504,7 @@ Apologies for the inconvenience :(
            ========================================================= */
 
         function updateModeratorPanel() {
+            updateNoticeTools();
 
             const panel =
                 document.getElementById(
@@ -2065,6 +2062,54 @@ Apologies for the inconvenience :(
            POSTS
            ========================================================= */
 
+
+        let activeNotice = null;
+        const noticeEl = id => document.getElementById(id);
+        function updateNoticeTools() {
+            const allowed = ["owner", "co-owner"].includes(currentRole());
+            noticeEl("noticeTools").style.display = allowed ? "block" : "none";
+            if (!allowed) noticeEl("noticeForm").style.display = "none";
+        }
+        function renderNotice(notice) {
+            activeNotice = notice;
+            noticeEl("noticeTitle").textContent = notice.title;
+            noticeEl("noticeText").textContent = notice.text;
+            noticeEl("home").style.display = notice.visible ? "" : "none";
+        }
+        async function loadNotice() {
+            try { renderNotice(await api("/api/notice", { cache: "no-store" })); }
+            catch (error) {
+                if (!activeNotice) noticeEl("noticeText").textContent = "Notice temporarily unavailable.";
+                console.warn("Notice refresh failed:", error);
+            }
+        }
+        noticeEl("editNotice").addEventListener("click", async () => {
+            await loadNotice();
+            if (!activeNotice) return showStatus(noticeEl("noticeStatus"), "Could not load notice.", true);
+            noticeEl("noticeTitleInput").value = activeNotice.title;
+            noticeEl("noticeTextInput").value = activeNotice.text;
+            noticeEl("noticeVisible").checked = activeNotice.visible;
+            noticeEl("noticeForm").style.display = "block";
+        });
+        noticeEl("cancelNotice").addEventListener("click", () => { noticeEl("noticeForm").style.display = "none"; });
+        noticeEl("noticeForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            const button = noticeEl("saveNotice");
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                const notice = await api("/api/notice", {
+                    method: "PATCH", headers: ownerToken ? ownerHeaders() : memberHeaders(),
+                    body: JSON.stringify({ title: noticeEl("noticeTitleInput").value,
+                        text: noticeEl("noticeTextInput").value, visible: noticeEl("noticeVisible").checked })
+                });
+                renderNotice(notice);
+                noticeEl("noticeForm").style.display = "none";
+                showStatus(noticeEl("noticeStatus"), "Notice saved!");
+            } catch (error) { showStatus(noticeEl("noticeStatus"), error.message, true); }
+            finally { button.disabled = false; }
+        });
+
         let postRefreshTimer = null;
 
 const postEvents = new EventSource(
@@ -2092,6 +2137,9 @@ postEvents.addEventListener(
     "open",
     schedulePostRefresh
 );
+
+postEvents.addEventListener("notice-updated", loadNotice);
+postEvents.addEventListener("open", loadNotice);
 
 postEvents.onerror = () => {
     console.warn("Live post connection interrupted.");
@@ -4228,6 +4276,7 @@ postEvents.onerror = () => {
            START
            ========================================================= */
 
+        loadNotice();
         startPage();
 
     </script>
