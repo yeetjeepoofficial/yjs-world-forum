@@ -3,6 +3,8 @@
 <head>
     
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FFwSygr6D9EJ4WxdWb7mPGHDIF5J0arcstCYsNQHIQo=' 'sha256-PLkDumMRBHNv2kkVqYfPWkQCZ1c5nbl3TMioLLSsqzI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://yeetjeepoofficial.github.io https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <meta
         name="viewport"
@@ -37,7 +39,7 @@
 
         <button
             type="button"
-            onclick="reloadForUpdate()"
+            id="reloadUpdateButton"
         >
             Reload now
         </button>
@@ -45,7 +47,7 @@
         <button
             type="button"
             class="update-close"
-            onclick="hideUpdateBanner()"
+            id="hideUpdateButton"
         >
             ×
         </button>
@@ -539,7 +541,7 @@
 </div>
 
                 <section
-                    class="box admin-panel"
+                    class="box admin-panel" style="display:none;"
                     id="admin"
                 >
 
@@ -1793,7 +1795,7 @@
                                     <button
                                         type="button"
                                         class="warning"
-                                        onclick="removeCoOwner('${member._id}')"
+                                        data-moderation-action="removeCoOwner" data-member-id="${escapeHTML(member._id)}"
                                     >
                                         Remove Co-Owner
                                     </button>
@@ -1802,7 +1804,7 @@
                                     <button
                                         type="button"
                                         class="warning"
-                                        onclick="makeCoOwner('${member._id}')"
+                                        data-moderation-action="makeCoOwner" data-member-id="${escapeHTML(member._id)}"
                                     >
                                         Make Co-Owner
                                     </button>
@@ -1815,7 +1817,7 @@
                                 ? `
                                     <button
                                         type="button"
-                                        onclick="removeAdmin('${member._id}')"
+                                        data-moderation-action="removeAdmin" data-member-id="${escapeHTML(member._id)}"
                                     >
                                         Remove Admin
                                     </button>
@@ -1825,7 +1827,7 @@
                                     : `
                                         <button
                                             type="button"
-                                            onclick="makeAdmin('${member._id}')"
+                                            data-moderation-action="makeAdmin" data-member-id="${escapeHTML(member._id)}"
                                         >
                                             Make Admin
                                         </button>
@@ -1864,7 +1866,7 @@
                             <button
                                 type="button"
                                 class="success"
-                                onclick="unbanMember('${member._id}')"
+                                data-moderation-action="unbanMember" data-member-id="${escapeHTML(member._id)}"
                             >
                                 Unban / Restore
                             </button>
@@ -1901,7 +1903,7 @@
                             <button
                                 type="button"
                                 class="success"
-                                onclick="unbanMember('${member._id}')"
+                                data-moderation-action="unbanMember" data-member-id="${escapeHTML(member._id)}"
                             >
                                 End Kick
                             </button>
@@ -1909,7 +1911,7 @@
                             <button
                                 type="button"
                                 class="danger"
-                                onclick="banMember('${member._id}')"
+                                data-moderation-action="banMember" data-member-id="${escapeHTML(member._id)}"
                             >
                                 Ban Permanently
                             </button>
@@ -1931,7 +1933,7 @@
                             </label>
 
                             <select
-                                id="kickDuration-${member._id}"
+                                id="kickDuration-${escapeHTML(member._id)}"
                             >
 
                                 <option value="10">
@@ -1964,7 +1966,7 @@
                             <button
                                 type="button"
                                 class="warning"
-                                onclick="kickMember('${member._id}')"
+                                data-moderation-action="kickMember" data-member-id="${escapeHTML(member._id)}"
                             >
                                 Kick
                             </button>
@@ -1973,7 +1975,7 @@
                             <button
                                 type="button"
                                 class="danger"
-                                onclick="banMember('${member._id}')"
+                                data-moderation-action="banMember" data-member-id="${escapeHTML(member._id)}"
                             >
                                 Ban Permanently
                             </button>
@@ -2379,7 +2381,7 @@ postEvents.onerror = () => {
                                                             <button
                                                                 type="button"
                                                                 class="post-action-button edit-post"
-                                                                data-post-id="${post._id}"
+                                                                data-post-id="${escapeHTML(post._id)}"
                                                             >
                                                                 Edit Post
                                                             </button>
@@ -2387,7 +2389,7 @@ postEvents.onerror = () => {
                                                             <button
                                                                 type="button"
                                                                 class="post-action-button delete-post"
-                                                                data-post-id="${post._id}"
+                                                                data-post-id="${escapeHTML(post._id)}"
                                                             >
                                                                 Delete Post
                                                             </button>
@@ -4295,6 +4297,18 @@ postEvents.onerror = () => {
            START
            ========================================================= */
 
+        document.getElementById("reloadUpdateButton").addEventListener("click", reloadForUpdate);
+        document.getElementById("hideUpdateButton").addEventListener("click", hideUpdateBanner);
+        document.getElementById("adminMemberList").addEventListener("click", event => {
+            const button = event.target.closest("button[data-moderation-action]");
+            if (!button || !isModerator()) return;
+            const id = button.dataset.memberId;
+            if (!/^[a-f0-9]{24}$/i.test(id)) return;
+            const actions = { makeAdmin, removeAdmin, makeCoOwner, removeCoOwner, kickMember, banMember, unbanMember };
+            if (Object.prototype.hasOwnProperty.call(actions, button.dataset.moderationAction)) {
+                actions[button.dataset.moderationAction](id);
+            }
+        });
         loadNotice();
         startPage();
 
