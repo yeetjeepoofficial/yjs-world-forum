@@ -17,6 +17,15 @@
             border: 3px ridge #999;
         }
 
+.ad-frame {
+    display: block;
+    width: 100%;
+    max-width: 728px;
+    height: 100px;
+    margin: 8px auto 0;
+    border: none;
+}
+
 .advertisement {
     margin: 15px auto;
     padding: 8px;
