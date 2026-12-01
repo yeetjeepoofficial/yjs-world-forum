@@ -17,6 +17,25 @@
             border: 3px ridge #999;
         }
 
+.advertisement {
+    margin: 15px auto;
+    padding: 8px;
+    max-width: 728px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.ad-label {
+    font-size: 10px;
+    color: #777;
+    margin-bottom: 5px;
+}
+
+.advertisement img {
+    max-width: 100%;
+    height: auto;
+}
+
         .topbar {
             background: linear-gradient(#4c6fae, #1d396c);
             color: white;
