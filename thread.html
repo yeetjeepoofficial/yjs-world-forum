@@ -222,5 +222,5 @@ $("replyForm").onsubmit=async e=>{e.preventDefault(); if(!auth || !thread || thr
     catch(error){$("replyStatus").textContent=error.message;} finally{$("send").disabled=false;}
 };
 if(!/^[a-f0-9]{24}$/i.test(id || "")){ $("title").textContent="Invalid forum"; $("status").textContent="Select a forum from the forum directory."; }
-else {loadAuth(); load(); const events=new EventSource(API_BASE+"/api/events"); const schedule=()=>{clearTimeout(timer);timer=setTimeout(load,500);}; events.addEventListener("open",schedule); events.addEventListener("threads-updated",e=>{try{if(JSON.parse(e.data).threadId===id)schedule();}catch{}});}
+else {loadAuth().then(load); const events=new EventSource(API_BASE+"/api/events"); const schedule=()=>{clearTimeout(timer);timer=setTimeout(load,500);}; events.addEventListener("open",schedule); events.addEventListener("threads-updated",e=>{try{if(JSON.parse(e.data).threadId===id)schedule();}catch{}});}
 </script></body></html>
