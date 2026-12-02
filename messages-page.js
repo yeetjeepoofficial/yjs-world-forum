@@ -63,7 +63,8 @@ async function openPeer(id, quiet=false) {
         if(currentPeer!==id)return;
         blockedByYou=data.blockedByYou;
         $("conversationTitle").textContent=data.member.username;
-        $("blockUser").hidden=false;
+        const protectedPeer=data.member.role==="co-owner" || data.member.role==="owner";
+        $("blockUser").hidden=protectedPeer;
         $("blockUser").textContent=blockedByYou?"Unblock Member":"Block Member";
         $("sendMessageForm").hidden=blockedByYou;
         const last=data.messages.at(-1)?._id||"";
