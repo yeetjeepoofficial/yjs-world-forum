@@ -63,6 +63,7 @@ td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font
 .post { border:1px solid #aaa; margin-bottom:10px; }
 .post-meta { background:#e1e8f3; padding:7px; font:13px Arial,sans-serif; overflow-wrap:anywhere; }
 .post-text { padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.reply-image { display:block;max-width:100%;max-height:600px;height:auto;margin:8px 12px 12px;border:1px solid #aaa; }
 .marquee { overflow:hidden; white-space:nowrap; }
 .marquee span { display:inline-block; padding-left:100%; animation:scroll 22s linear infinite; }
 @keyframes scroll { to { transform:translateX(-100%); } }
@@ -94,6 +95,8 @@ td:first-child { width:60%; overflow-wrap:anywhere; } td a { color:#003399; font
     </div>
 </div>
 <div id="discussion" hidden><div class="section"><div class="section-title">Forum Discussion <span id="flags"></span></div><div class="section-body"><div id="opening"></div><div id="replies"></div><div class="toolbar"><button id="prev">Previous</button><span id="pages" class="small"></span><button id="next">Next</button><button id="refresh">Refresh</button><button id="sticky" hidden>Sticky Thread</button><span id="stickyStatus" role="status" class="small"></span></div></div></div>
-<div class="section"><div class="section-title">Post a Reply</div><div class="section-body"><p id="authStatus" class="small"></p><form id="replyForm" hidden><label for="reply">Your post</label><textarea id="reply" rows="6" maxlength="10000" required></textarea><button id="send">Submit Post</button></form><div id="replyStatus" role="status"></div></div></div></div></div>
+<div class="section"><div class="section-title">Post a Reply</div><div class="section-body"><p id="authStatus" class="small"></p><form id="replyForm" hidden><label for="reply">Your post</label><textarea id="reply" rows="6" maxlength="10000"></textarea>
+<label for="replyImage">Attach Image (optional, max 10 MB)</label><input id="replyImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button id="send">Submit Post</button></form><div id="replyStatus" role="status"></div></div></div></div></div>
 <div class="footer"><strong>YJ's World?</strong><p>Community forums &copy; 2026</p></div></div>
 <script src="/thread-page.js"></script></body></html>
