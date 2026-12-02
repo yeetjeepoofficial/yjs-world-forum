@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://yeetjeepoofficial.github.io https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>YJ's World - Maintenance</title>
@@ -116,7 +118,7 @@
 <section class="box welcome"><div class="box-title">Important Notice</div><div class="box-body"><strong>YJ's World is temporarily unavailable.</strong><p>YJ's World has high risk security concerns that need to be addressed. In the meantime, any pages concerning any sort of connection to the server or the database are unavailable.</p></div></section>
 <section class="box"><div class="box-title">503 - Service Temporarily Unavailable</div><div class="stripe"></div><div class="hero">
 <svg width="100" height="88" viewBox="0 0 100 88" role="img" aria-label="Retro computer under maintenance" shape-rendering="crispEdges"><path d="M10 5H90V65H10Z" fill="#d4d0c8" stroke="#555" stroke-width="3"/><path d="M16 11H84V55H16Z" fill="#111" stroke="#888" stroke-width="3"/><path d="M23 23H32V27H23ZM32 27H36V31H32ZM23 35H32V39H23ZM40 35H57V39H40Z" fill="#00ff00"/><rect x="77" y="59" width="5" height="3" fill="#589958"/><path d="M42 66H58V77H74V83H26V77H42Z" fill="#d4d0c8" stroke="#555" stroke-width="2"/></svg>
-<h2>Well, this is inconvenient.</h2><p>The forums are taking a short break while we perform maintenance.<br>We don't know when we will return.</p><button type="button" onclick="location.href='./?retry='+Date.now()">Try Again</button><p class="small">Estimated return: Unknown.</p></div><div class="stripe"></div></section>
+<h2>Well, this is inconvenient.</h2><p>The forums are taking a short break while we perform maintenance.<br>We don't know when we will return.</p><button type="button" id="maintenanceRetry">Try Again</button><p class="small">Estimated return: Unknown.</p></div><div class="stripe"></div></section>
 <section class="box"><div class="box-title">Frequently Asked Questions</div><div class="box-body"><strong>Is my account gone?</strong><p>This maintenance page does not delete or modify any accounts or posts.</p><strong>Can I fix this by refreshing 47 times?</strong><p>No, but we appreciate the enthusiasm.</p><strong>When will the site return?</strong><p>It is not known at this time when YJ's World will return.</p></div></section>
 </main>
 <aside><section class="box"><div class="box-title">Site Status</div><div class="box-body"><div class="status-row"><strong>Maintenance</strong><span class="state">ACTIVE</span></div><div class="status-row"><span>Forums</span><span class="state">UNAVAILABLE</span></div><div class="status-row"><span>Member access</span><span class="state">PAUSED</span></div><p class="small">Maintenance notice only; not a live server health check.</p></div></section>
@@ -125,5 +127,6 @@
 </div>
 <footer class="footer"><strong>YJ's World?</strong><br>© YJ's World 2026<br><br>Currently experiencing scheduled or unscheduled incompetence.</footer>
 </div>
+<script src="/maintenance-page.js"></script>
 </body>
 </html>
