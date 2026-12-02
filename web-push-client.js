@@ -51,7 +51,14 @@
    if(!supported()){disable.hidden=true;status("This browser doesn't support Web Push.");return}
    if(!conf?.enabled){disable.hidden=true;status("The server's push credentials are not configured yet.");return}
    if(!logged){disable.hidden=true;enable.hidden=false;status("Log in as a member to enable push notifications.");return}
-   const {sub}=await sw(),active=Boolean(sub&&Notification.permission==="granted");
+   const {sub}=await sw();
+   let active=false;
+   if(sub && Notification.permission==="granted"){
+    try {
+     const state=await request("/api/push/status",{endpoint:sub.endpoint});
+     active=state.linked===true;
+    } catch { active=false; }
+   }
    enable.hidden=active;disable.hidden=!active;
    status(active?"Push is enabled on this device.":
     Notification.permission==="denied"?"Notifications are blocked in device/browser settings.":
