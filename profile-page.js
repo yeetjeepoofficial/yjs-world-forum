@@ -760,6 +760,16 @@
         }
 
 
+        if (
+            (actorRole === "owner" || actorRole === "co-owner") &&
+            targetRole !== "co-owner"
+        ) {
+            buttons += `
+                <button type="button" class="profile-moderation-button danger"
+                    data-profile-action="delete-member">Delete Profile</button>
+            `;
+        }
+
         /*
          * If there somehow are no buttons,
          * don't display an empty box.
@@ -849,11 +859,25 @@
         let body = undefined;
 
 
-        /*
-         * KICK
-         */
-
-        if (
+        if (action === "delete-member") {
+            if (!["owner","co-owner"].includes(currentAuth.role) ||
+                getMemberRole(member) === "co-owner" ||
+                isOwnProfile(member)) {
+                alert("You cannot delete this member account.");
+                return;
+            }
+            const confirmation = prompt(
+                `Permanently delete ${member.username} and their account data?\n\nThis cannot be undone. Type their exact username:`
+            );
+            if (confirmation === null) return;
+            if (confirmation !== member.username) {
+                alert("Username did not match. Nothing was deleted.");
+                return;
+            }
+            method = "DELETE";
+            endpoint = `/api/admin/members/${encodeURIComponent(member._id)}`;
+            body = JSON.stringify({confirmUsername:confirmation});
+        } else if (
             action === "kick"
         ) {
 
@@ -1168,6 +1192,11 @@
              * updated role/state appears.
              */
 
+            if (action === "delete-member") {
+                alert(`${member.username}'s profile has been deleted.`);
+                window.location.assign("members.html");
+                return;
+            }
             await loadProfile();
 
         } catch (error) {
@@ -1869,7 +1898,7 @@ document.addEventListener("click", event => {
             if (/^[a-f0-9]{24}$/i.test(id || "")) changeCustomRole(id);
             break;
         }
-        case "kick": case "ban": case "make-admin": case "remove-admin":
+        case "kick": case "ban": case "make-admin": case "remove-admin": case "delete-member":
             moderateMember(button.dataset.profileAction);
             break;
     }
