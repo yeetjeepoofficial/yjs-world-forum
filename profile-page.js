@@ -1509,6 +1509,9 @@
                     ${currentAuth?.type === "member" && !isOwnProfile(member)
                         ? `<p><a class="back-button" href="messages.html?with=${encodeURIComponent(member._id)}">Send Message</a></p>`
                         : ""}
+                    ${currentAuth?.type === "member" && !isOwnProfile(member)
+                        ? `<p><a class="back-button" href="reports.html?user=${encodeURIComponent(member.username)}">Report Member</a></p>`
+                        : ""}
                     <div class="profile-social" style="margin:12px 0;padding:10px;border:1px solid #999;background:#f6f6f6;">
                         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                             <button type="button" class="profile-moderation-button" id="profileLikeButton" hidden>Like</button>
