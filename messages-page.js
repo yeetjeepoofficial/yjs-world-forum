@@ -79,8 +79,7 @@ async function openPeer(id, quiet=false) {
             history.scrollTop=history.scrollHeight;
             latestMessageId=last;
         }
-        if(!quiet)history.focus?.();
-        const url=new URL(location.href);url.searchParams.set("with",id);history.replaceState?.(); // nothing: DOM element, not browser history
+        const url=new URL(location.href);url.searchParams.set("with",id);
         window.history.replaceState(null,"",url.pathname+url.search);
         if(!quiet)await loadContacts();
         $("dmStatus").textContent="";
@@ -118,6 +117,7 @@ $("sendMessageForm").addEventListener("submit",async event=>{
     try{
         await api("/api/messages/with/"+encodeURIComponent(currentPeer),{method:"POST",body:JSON.stringify({text})});
         $("messageText").value="";
+        busy=false;
         await openPeer(currentPeer);
         $("dmStatus").textContent="Message sent.";
         await loadContacts();
