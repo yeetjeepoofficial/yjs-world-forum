@@ -1477,6 +1477,9 @@
                     </table>
 
 
+                    ${currentAuth?.type === "member" && !isOwnProfile(member)
+                        ? `<p><a class="back-button" href="messages.html?with=${encodeURIComponent(member._id)}">Send Message</a></p>`
+                        : ""}
                     ${buildAvatarControls(member)}
                     ${buildUsernameControls(member)}
                     ${moderationControls}
