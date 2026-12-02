@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Messages & Notifications - YJ's World</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.message-layout{display:grid;grid-template-columns:minmax(190px,260px) 1fr;gap:12px}
+.message-panel{border:2px inset #aaa;padding:10px;background:#fff;color:#111;min-width:0}
+.message-scroll{max-height:350px;overflow:auto}
+.contact{display:block;width:100%;text-align:left;padding:9px;background:#eee;border:1px solid #999;margin:4px 0;cursor:pointer;color:#111}
+.contact.active{background:#dff2de;border:2px solid #555}
+.bubble{border:1px solid #aaa;background:#f3f3f3;margin:7px 0;padding:9px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.mine{background:#def2de;margin-left:8%}
+.bubble .small{font-size:11px;display:block;margin-bottom:4px}
+.notif{display:block;color:#111;padding:8px;border:1px solid #aaa;margin:5px 0;background:#fff}
+.notif.unread{background:#effbe8;border-left:4px solid green}
+#messageText{width:100%;max-width:100%;min-height:80px;box-sizing:border-box}
+#dmStatus,#notificationsStatus{min-height:1.3em}
+.top-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:650px){.message-layout{grid-template-columns:1fr}.message-scroll{max-height:280px}}
+</style>
+<script src="/maintenance.js"></script>
+<script src="/messages-page.js" defer></script>
+</head>
+<body>
+<div class="page">
+<header class="topbar"><h1>YJ's World</h1><div class="tagline">PRIVATE MESSAGES</div></header>
+<nav class="nav"><a href="index.html">Home</a><a href="members.html">Members</a><a href="forums.html">Forum Threads</a><a href="messages.html">Inbox</a></nav>
+<div class="marquee">*** Private messages and notifications ***</div>
+<div class="content">
+<main>
+<section class="box">
+<div class="box-title">Private Messages</div>
+<div class="box-body">
+<p id="loginNotice" role="status">Checking login...</p>
+<div id="messaging" hidden>
+<div class="message-layout">
+<aside class="message-panel"><h3>Conversations</h3><div id="contacts" class="message-scroll">Loading...</div></aside>
+<section class="message-panel">
+<div class="top-actions"><strong id="conversationTitle">Select a member</strong><button id="blockUser" type="button" hidden>Block Member</button></div>
+<div id="messageHistory" class="message-scroll" aria-live="polite"></div>
+<form id="sendMessageForm" hidden>
+<label for="messageText">Your message (up to 2,000 characters)</label>
+<textarea id="messageText" maxlength="2000" required></textarea>
+<button id="sendMessage" type="submit">Send Message</button>
+</form>
+<div id="dmStatus" role="status"></div>
+</section>
+</div>
+</div>
+</div>
+</section>
+<section class="box" id="notifications">
+<div class="box-title">Notifications <span id="unreadCount"></span></div>
+<div class="box-body">
+<button id="markAllRead" type="button" hidden>Mark All Read</button>
+<p id="notificationsStatus" role="status"></p>
+<div id="notificationsList"></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>
