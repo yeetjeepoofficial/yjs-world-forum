@@ -94,3 +94,6 @@ Disallow: /
 # Claude-SearchBot, and PerplexityBot are not blocked here.
 User-agent: *
 Allow: /
+
+# Public sitemap (homepage, member directory, forums and current thread URLs)
+Sitemap: https://yjs-world.net/sitemap.xml
