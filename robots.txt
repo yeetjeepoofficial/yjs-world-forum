@@ -68,15 +68,29 @@ User-agent: Xaldon WebSpider
 User-agent: Zeus
 Disallow: /
 
-# Block generic bad bots and AI scrapers
+# Opt out of known AI model-training and bulk-dataset crawlers.
+# These directives are requests to compliant robots, not access controls.
+# Search, link previews and user-requested fetchers remain allowed by default.
+#
+# OpenAI: GPTBot is for potential model training; OAI-SearchBot is separate.
 User-agent: GPTBot
-User-agent: ChatGPT-User
+# Anthropic: ClaudeBot collects potential training material; Claude-SearchBot differs.
+User-agent: ClaudeBot
+# Common Crawl: its public datasets can also be used for AI training.
 User-agent: CCBot
-User-agent: Anthropic-AI
-User-agent: Claude-Web
+# Google/Apple: product tokens that govern AI training use, not normal search indexing.
 User-agent: Google-Extended
+User-agent: Applebot-Extended
+# Meta: training and product indexing crawler; separate from link previews.
+User-agent: meta-externalagent
+# Other known AI-oriented or legacy crawler identities.
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: Bytespider
 Disallow: /
 
-# Allow good search engines to crawl everything else
+# Normal search engines, site previews and user-initiated assistants can crawl.
+# For example: Googlebot, Bingbot, DuckDuckBot, Applebot, OAI-SearchBot,
+# Claude-SearchBot, and PerplexityBot are not blocked here.
 User-agent: *
-Disallow:
+Allow: /
