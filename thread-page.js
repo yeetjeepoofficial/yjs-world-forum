@@ -1,3 +1,15 @@
+async function readForumImageFile(file) {
+    if (!file) return null;
+    if (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type))
+        throw new Error("Upload a PNG, JPEG, WebP or GIF image.");
+    if (file.size > 10 * 1024 * 1024) throw new Error("Image must be 10 MB or smaller.");
+    return new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Unable to read selected image."));
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+}
 const API_BASE = "https://api.yjs-world.net";
 const $ = id => document.getElementById(id);
 const id = new URLSearchParams(location.search).get("id");
@@ -135,7 +147,14 @@ function post(item, opening = false) {
     text.textContent = item.text || "";
 
     box.append(meta, text);
-
+    if (!opening && /^[0-9a-f]{24}$/i.test(item.imageId || "")) {
+        const image = document.createElement("img");
+        image.className = "reply-image";
+        image.alt = "Image attached to reply";
+        image.loading = "lazy";
+        image.src = API_BASE + "/api/post-images/" + item.imageId;
+        box.append(image);
+    }
     return box;
 }
 async function load() {
@@ -218,8 +237,17 @@ $("sticky").onclick=async()=>{
     finally {stickyBusy=false;updateSticky();}
 };
 $("replyForm").onsubmit=async e=>{e.preventDefault(); if(!auth || !thread || thread.locked)return;
-    const text=$("reply").value.trim(); if(!text)return; $("send").disabled=true; $("replyStatus").textContent="Submitting...";
-    try {await api(base+"/replies",{method:"POST",headers:{Authorization:`Bearer ${auth.token}`},body:JSON.stringify({text})}); $("reply").value=""; $("replyStatus").textContent="Post submitted."; const r=await api(base+"/replies?page=1"); page=Math.max(1,Math.ceil(r.total/50)); await load();}
+    const text=$("reply").value.trim(), file=$("replyImage").files[0];
+    if (!text && !file) { $("replyStatus").textContent="Enter a reply or attach an image."; return; }
+    $("send").disabled=true; $("replyStatus").textContent="Submitting...";
+    try {
+        const image=await readForumImageFile(file);
+        await api(base+"/replies",{method:"POST",headers:{Authorization:`Bearer ${auth.token}`},body:JSON.stringify({text,image})});
+        $("reply").value=""; $("replyImage").value="";
+        $("replyStatus").textContent="Post submitted.";
+        const r=await api(base+"/replies?page=1");
+        page=Math.max(1,Math.ceil(r.total/50)); await load();
+    }
     catch(error){$("replyStatus").textContent=error.message;} finally{$("send").disabled=false;}
 };
 if(!/^[a-f0-9]{24}$/i.test(id || "")){ $("title").textContent="Invalid forum"; $("status").textContent="Select a forum from the forum directory."; }
