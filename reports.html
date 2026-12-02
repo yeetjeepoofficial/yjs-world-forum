@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://api.yjs-world.net;object-src 'none';base-uri 'none';form-action 'self';upgrade-insecure-requests">
+<title>Reports - YJ's World</title><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/favicon.png">
+<style>.content{display:block}.report-card{border:1px solid #888;background:white;padding:10px;margin:8px 0;overflow-wrap:anywhere}.report-card label,#reportForm label{display:block;margin:8px 0 3px;font-weight:bold}.report-card p{white-space:pre-wrap}.report-card textarea{min-height:65px}.report-card button{margin-top:5px}[hidden]{display:none!important}</style>
+<script src="/maintenance.js"></script><script src="/reports-page.js" defer></script></head>
+<body><div class="page"><header class="topbar"><h1>YJ's World</h1><div class="tagline">COMMUNITY REPORTS</div></header>
+<nav class="nav"><a href="index.html">Home</a><a href="members.html">Members</a><a href="forums.html">Forum Threads</a><a href="messages.html">Messages</a><a href="buddies.html">Buddies</a></nav>
+<div class="marquee">*** Help keep YJ's World a welcoming community ***</div><div class="content"><main>
+<section class="box"><div class="box-title">Submit a Report</div><div class="box-body">
+<p>Report a member or a general site issue. For a specific post or thread, include its link in the details.</p><p id="memberNotice">Checking login...</p>
+<form id="reportForm" hidden>
+<label for="reportedUser">Reported member (optional)</label><input id="reportedUser" maxlength="24" placeholder="Member username">
+<label for="reportReason">Reason</label><input id="reportReason" maxlength="160" required placeholder="Reason for report">
+<label for="reportDetails">Details</label><textarea id="reportDetails" maxlength="5000" required placeholder="Explain the issue and include relevant links."></textarea>
+<button type="submit" id="submitReport">Submit Report</button></form><p id="reportStatus" role="status" aria-live="polite"></p></div></section>
+<section class="box" id="staffReports" hidden><div class="box-title">Staff Report Queue</div><div class="box-body">
+<label for="reportFilter">Filter:</label><select id="reportFilter" style="width:auto"><option value="open">Open</option><option value="all">All</option><option value="handled">Handled</option><option value="dismissed">Dismissed</option></select>
+<button id="refreshReports" type="button">Refresh</button><p id="queueStatus" role="status"></p><div id="reportList"></div>
+</div></section></main></div><div class="footer">YJ's World · Community reports</div></div></body></html>
