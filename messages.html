@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Messages & Notifications - YJ's World</title>
 <link rel="icon" href="favicon.png" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YJ's World">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="/styles.css">
 <style>
 .message-layout{display:grid;grid-template-columns:minmax(190px,260px) 1fr;gap:12px}
@@ -25,6 +29,7 @@
 @media(max-width:650px){.message-layout{grid-template-columns:1fr}.message-scroll{max-height:280px}}
 </style>
 <script src="/maintenance.js"></script>
+<script src="/web-push-client.js" defer></script>
 <script src="/messages-page.js" defer></script>
 </head>
 <body>
@@ -34,6 +39,26 @@
 <div class="marquee">*** Private messages and notifications ***</div>
 <div class="content">
 <main>
+<section class="box" id="iosInstallGuide" hidden>
+<div class="box-title">Install YJ's World on iPhone or iPad</div>
+<div class="box-body">
+<p>Add this free web app to your Home Screen to receive push notifications. No App Store download needed.</p>
+<p>1. Open the browser's <strong>Share</strong> menu.<br>
+2. Tap <strong>Add to Home Screen</strong>.<br>
+3. Leave <strong>Open as Web App</strong> enabled (if shown) and tap <strong>Add</strong>.<br>
+4. Open the new YJ's World icon, then select Enable Push Notifications.</p>
+<button id="installLater" type="button">Not Now</button>
+<button id="installNever" type="button">Don't Show Again</button>
+</div></section>
+<section class="box" id="pushSettings">
+<div class="box-title">Push Notifications (Optional)</div>
+<div class="box-body">
+<p>Receive device alerts when members send you private messages, even when this page isn't open.</p>
+<button id="enablePush" type="button" disabled>Enable Push Notifications</button>
+<button id="disablePush" type="button" hidden>Disable on This Device</button>
+<button id="showInstallGuide" type="button" hidden>iPhone/iPad Installation Guide</button>
+<p id="webPushStatus" role="status" aria-live="polite">Checking notifications...</p>
+</div></section>
 <section class="box">
 <div class="box-title">Private Messages</div>
 <div class="box-body">
