@@ -3,33 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>YJ's World - Buddies</title>
+<title>Buddies - YJ's World</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YJ's World">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="/styles.css">
 <style>
-.buddy-page {max-width:850px;margin:18px auto;padding:16px;border:2px solid #666;background:#fafafa;min-height:70vh}
-.buddy-page h1 {font-size:24px;margin:0 0 10px}
-.buddy-section {border:1px solid #888;margin-top:18px;background:#fff}
-.buddy-section h2 {margin:0;padding:8px;background:#c5d5ef;border-bottom:1px solid #888;font-size:17px}
-.buddy-list {padding:10px}
-.buddy-item {padding:10px 4px;border-bottom:1px dashed #aaa;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
-.buddy-item:last-child {border:0}
-.buddy-item a {font-weight:bold}
-.buddy-item button {padding:5px 9px;cursor:pointer}
-#buddyStatus {margin:12px 0}
+.buddy-item{padding:10px 4px;border-bottom:1px dashed #aaa;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.buddy-item:last-child{border-bottom:0}
+.buddy-item a{font-weight:bold}
+.buddy-item button{padding:5px 9px;cursor:pointer}
+.buddy-list p{margin:6px 0;color:#555}
+#buddyStatus{min-height:1.4em}
 </style>
+<script src="/maintenance.js"></script>
+<script src="/buddies-page.js" defer></script>
 </head>
 <body>
-<div class="buddy-page">
-<p><a href="index.html">&lt;&lt; Home</a> &nbsp; <a href="members.html">Members</a> &nbsp; <a href="messages.html">Messages</a></p>
-<h1>YJ's World — Buddies</h1>
-<p>Buddies are mutual: both members must agree before becoming buddies.</p>
-<div id="buddyStatus" role="status">Loading your buddy list...</div>
-<section class="buddy-section"><h2>Incoming Requests</h2><div id="incoming" class="buddy-list"></div></section>
-<section class="buddy-section"><h2>My Buddies</h2><div id="buddies" class="buddy-list"></div></section>
-<section class="buddy-section"><h2>Sent Requests</h2><div id="outgoing" class="buddy-list"></div></section>
+<div class="page">
+<header class="topbar"><h1>YJ's World</h1><div class="tagline">BUDDY SYSTEM</div></header>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="members.html">Members</a>
+<a href="forums.html">Forum Threads</a>
+<a href="messages.html">Private Messages</a>
+<a href="buddies.html" aria-current="page">Buddies</a>
+</nav>
+<div class="marquee">*** Your buddies and buddy requests ***</div>
+<div class="content">
+<main>
+<section class="box">
+<div class="box-title">My Buddies</div>
+<div class="box-body">
+<p>Buddies are mutual: both members must agree before becoming buddies. Send a request from someone's <a href="members.html">member profile</a>.</p>
+<p id="buddyStatus" role="status" aria-live="polite">Loading your buddy list...</p>
 </div>
-<script src="/buddies-page.js"></script>
+</section>
+<section class="box">
+<div class="box-title">Incoming Buddy Requests</div>
+<div class="box-body buddy-list" id="incoming"></div>
+</section>
+<section class="box">
+<div class="box-title">Accepted Buddies</div>
+<div class="box-body buddy-list" id="buddies"></div>
+</section>
+<section class="box">
+<div class="box-title">Sent Buddy Requests</div>
+<div class="box-body buddy-list" id="outgoing"></div>
+</section>
+</main>
+</div>
+<div class="footer">
+<strong>YJ's World?</strong>
+<br>
+© Horribly put together 2026 page for an outdated version of this site.
+<br><br>
+Contact me: <a href="mailto:yeetjeepo@outlook.com">yeetjeepo@outlook.com</a>
+</div>
+</div>
 </body>
 </html>
