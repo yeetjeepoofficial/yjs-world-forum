@@ -1480,6 +1480,16 @@
                     ${currentAuth?.type === "member" && !isOwnProfile(member)
                         ? `<p><a class="back-button" href="messages.html?with=${encodeURIComponent(member._id)}">Send Message</a></p>`
                         : ""}
+                    <div class="profile-social" style="margin:12px 0;padding:10px;border:1px solid #999;background:#f6f6f6;">
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" class="profile-moderation-button" id="profileLikeButton" hidden>Like</button>
+                            <span id="profileLikeCount" aria-label="Profile likes">0</span>
+                            <span style="margin-left:8px;">Buddies: <strong id="profileBuddyCount">0</strong></span>
+                        </div>
+                        <div id="profileBuddyActions" style="margin-top:8px;"></div>
+                        <div id="profileSocialStatus" role="status" style="margin-top:6px;"></div>
+                        <p><a href="buddies.html">My Buddies &amp; Requests</a></p>
+                    </div>
                     ${buildAvatarControls(member)}
                     ${buildUsernameControls(member)}
                     ${moderationControls}
@@ -1493,9 +1503,62 @@
 
         document.title =
             `${member.username} - YJ's World`;
+        await loadProfileSocial(member);
 
     }
 
+
+
+    async function loadProfileSocial(member) {
+        const area=document.getElementById("profileBuddyActions");
+        const like=document.getElementById("profileLikeButton");
+        const status=document.getElementById("profileSocialStatus");
+        if(!area||!like)return;
+        try{
+            const data=await api("/api/social/"+encodeURIComponent(member._id),{
+                headers:memberToken?{Authorization:"Bearer "+memberToken}:{}
+            });
+            document.getElementById("profileLikeCount").textContent=String(data.likes);
+            document.getElementById("profileBuddyCount").textContent=String(data.buddyCount);
+            like.hidden=!data.canInteract;
+            like.textContent=data.liked?"Unlike":"Like";
+            area.replaceChildren();
+            if(!data.canInteract){status.textContent="";return}
+            const actions={
+                none:[["Add Buddy","buddy-request"]],
+                outgoing:[["Cancel Request","buddy-remove"]],
+                incoming:[["Accept Buddy Request","buddy-accept"],["Decline","buddy-remove"]],
+                buddies:[["Remove Buddy","buddy-remove"]]
+            };
+            for(const [title,action] of (actions[data.buddyStatus]||[])){
+                const b=document.createElement("button");
+                b.type="button";b.className="profile-moderation-button";
+                b.dataset.socialAction=action;b.textContent=title;
+                area.append(b);
+            }
+            status.textContent=data.buddyStatus==="outgoing"?"Buddy request awaiting approval.":
+                data.buddyStatus==="buddies"?"You are buddies.":"";
+        }catch(e){status.textContent="Social features unavailable: "+e.message}
+    }
+    async function updateProfileSocial(action,button) {
+        if(!profileMember||!memberToken)return;
+        button.disabled=true;
+        const status=document.getElementById("profileSocialStatus");
+        const id=encodeURIComponent(profileMember._id);
+        try{
+            const routes={
+                like:["/api/social/"+id+"/like","POST"],
+                "buddy-request":["/api/buddies/"+id+"/request","POST"],
+                "buddy-accept":["/api/buddies/"+id+"/accept","POST"],
+                "buddy-remove":["/api/buddies/"+id,"DELETE"]
+            };
+            if(!routes[action])return;
+            const [path,method]=routes[action];
+            await api(path,{method,headers:{Authorization:"Bearer "+memberToken}});
+            await loadProfileSocial(profileMember);
+        }catch(e){status.textContent=e.message}
+        finally{button.disabled=false}
+    }
 
     /*
      * Render posts made by this member.
@@ -1738,6 +1801,7 @@
             }
 
 
+            profileMember=member;
             await renderProfile(
                 member
             );
@@ -1822,3 +1886,8 @@ document.addEventListener("error", event => {
     img.style.display = "none";
     if (img.nextElementSibling) img.nextElementSibling.style.display = "flex";
 }, true);
+
+document.addEventListener("click",event=>{
+    const b=event.target.closest("button[data-social-action],button#profileLikeButton");
+    if(b)updateProfileSocial(b.dataset.socialAction||"like",b);
+});

@@ -100,7 +100,7 @@ async function loadNotifications() {
         const row=node("div","notif"+(item.read?"":" unread"));
         const a=node("a","",item.text);
         // Only allow relative, known-site destinations issued by our server.
-        if(typeof item.link==="string" && /^messages\.html\?with=[0-9a-f]{24}$/i.test(item.link)) a.href=item.link;
+        if(typeof item.link==="string" && (/^messages\.html\?with=[0-9a-f]{24}$/i.test(item.link)||/^profile\.html\?id=[0-9a-f]{24}$/i.test(item.link))) a.href=item.link;
         else a.href="messages.html";
         a.addEventListener("click",()=>{
             if(!item.read)api("/api/notifications/"+item._id+"/read",{method:"PATCH"}).catch(()=>{});

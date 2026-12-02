@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.yjs-world.net; connect-src 'self' https://api.yjs-world.net; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>YJ's World - Buddies</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.buddy-page {max-width:850px;margin:18px auto;padding:16px;border:2px solid #666;background:#fafafa;min-height:70vh}
+.buddy-page h1 {font-size:24px;margin:0 0 10px}
+.buddy-section {border:1px solid #888;margin-top:18px;background:#fff}
+.buddy-section h2 {margin:0;padding:8px;background:#c5d5ef;border-bottom:1px solid #888;font-size:17px}
+.buddy-list {padding:10px}
+.buddy-item {padding:10px 4px;border-bottom:1px dashed #aaa;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.buddy-item:last-child {border:0}
+.buddy-item a {font-weight:bold}
+.buddy-item button {padding:5px 9px;cursor:pointer}
+#buddyStatus {margin:12px 0}
+</style>
+</head>
+<body>
+<div class="buddy-page">
+<p><a href="index.html">&lt;&lt; Home</a> &nbsp; <a href="members.html">Members</a> &nbsp; <a href="messages.html">Messages</a></p>
+<h1>YJ's World — Buddies</h1>
+<p>Buddies are mutual: both members must agree before becoming buddies.</p>
+<div id="buddyStatus" role="status">Loading your buddy list...</div>
+<section class="buddy-section"><h2>Incoming Requests</h2><div id="incoming" class="buddy-list"></div></section>
+<section class="buddy-section"><h2>My Buddies</h2><div id="buddies" class="buddy-list"></div></section>
+<section class="buddy-section"><h2>Sent Requests</h2><div id="outgoing" class="buddy-list"></div></section>
+</div>
+<script src="/buddies-page.js"></script>
+</body>
+</html>
