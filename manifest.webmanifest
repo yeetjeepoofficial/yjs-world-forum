@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "YJ's World",
+  "short_name": "YJ's World",
+  "description": "Community forums, messages and notifications",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eeeeee",
+  "theme_color": "#174a25",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
